@@ -2,6 +2,7 @@
   "use strict";
   const STORAGE_KEY = "ravensNook.calendar.events.v1";
   const TASK_STORAGE_KEY = "ravensNook.calendar.tasks.v1";
+  const IMPORTANT_STORAGE_KEY = "ravensNook.calendar.importantDates.v1";
   const grid = document.getElementById("calendar-grid");
   const monthLabel = document.getElementById("month-label");
   const agendaDate = document.getElementById("agenda-date");
@@ -30,6 +31,8 @@
   let selectedDate = dateKey(today);
   let events = loadArray(STORAGE_KEY);
   let tasks = loadArray(TASK_STORAGE_KEY);
+  let importantDates = loadArray(IMPORTANT_STORAGE_KEY);
+  let importantFilter = "all";
   const TIME_FORMAT_KEY = "ravensNook.calendar.timeFormat.v1";
   let timeFormat = localStorage.getItem(TIME_FORMAT_KEY) === "24" ? "24" : "12";
   let taskFilter = "all";
@@ -201,7 +204,77 @@
       const task = tasks.find(item => item.id === button.dataset.editTask); if (task) openTaskDialog(task);
     }));
   }
-  function render() { renderCalendar(); renderAgenda(); renderTasks(); }
+  function saveImportantDates() {
+    localStorage.setItem(IMPORTANT_STORAGE_KEY, JSON.stringify(importantDates));
+  }
+  function nextImportantDate(item) {
+    const source = parseDate(item.date);
+    if (!item.annual) return source;
+    const thisYear = new Date(today.getFullYear(), source.getMonth(), source.getDate());
+    thisYear.setHours(0, 0, 0, 0);
+    if (thisYear < today) thisYear.setFullYear(thisYear.getFullYear() + 1);
+    return thisYear;
+  }
+  function daysUntil(date) {
+    const a = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const b = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    return Math.round((b - a) / 86400000);
+  }
+  function renderImportantDates() {
+    const list = document.getElementById("important-list");
+    const summary = document.getElementById("important-summary");
+    const sorted = importantDates.map(item => ({ ...item, nextDate: nextImportantDate(item) }))
+      .sort((a, b) => a.nextDate - b.nextDate);
+    const upcoming = sorted.filter(item => daysUntil(item.nextDate) >= 0);
+    summary.textContent = `${importantDates.length} saved · ${upcoming.length} upcoming`;
+    const visible = sorted.filter(item => {
+      if (importantFilter === "upcoming") return daysUntil(item.nextDate) >= 0;
+      if (importantFilter === "birthdays") return item.type === "Birthday";
+      if (importantFilter === "anniversaries") return item.type === "Anniversary";
+      if (importantFilter === "other") return !["Birthday", "Anniversary"].includes(item.type);
+      return true;
+    });
+    if (!visible.length) {
+      list.innerHTML = '<p class="empty-state">No dates in this little collection yet. ✧</p>';
+      return;
+    }
+    list.innerHTML = visible.map(item => {
+      const date = item.nextDate;
+      const days = daysUntil(date);
+      const when = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days > 1 ? `In ${days} days` : `${Math.abs(days)} days ago`;
+      const reminder = Number(item.reminder) > 0 ? `${item.reminder} day${Number(item.reminder) === 1 ? "" : "s"} before` : "On the day";
+      const details = [item.type, item.annual ? "Repeats yearly" : "One-time", when].join(" · ");
+      return `<article class="important-item">
+        <div class="important-date-mark"><strong>${date.getDate()}</strong><span>${date.toLocaleDateString(undefined, { month: "short" })}</span></div>
+        <div class="important-main"><strong>${escapeHtml(item.name)}</strong><div class="important-meta">${escapeHtml(details)}</div>
+          <span class="reminder-pill">Reminder: ${escapeHtml(reminder)}</span>
+          ${item.notes ? `<div class="important-note">${escapeHtml(item.notes)}</div>` : ""}
+        </div>
+        <div class="important-actions"><button class="important-action" type="button" data-edit-important="${escapeHtml(item.id)}">Edit</button></div>
+      </article>`;
+    }).join("");
+    list.querySelectorAll("[data-edit-important]").forEach(button => button.addEventListener("click", () => {
+      const item = importantDates.find(entry => entry.id === button.dataset.editImportant);
+      if (item) openImportantDialog(item);
+    }));
+  }
+  function openImportantDialog(item = null) {
+    const form = document.getElementById("important-form");
+    form.reset();
+    document.getElementById("important-form-error").textContent = "";
+    document.getElementById("important-id").value = item ? item.id : "";
+    document.getElementById("important-name").value = item ? item.name : "";
+    document.getElementById("important-type").value = item ? item.type : "Birthday";
+    document.getElementById("important-date").value = item ? item.date : selectedDate;
+    document.getElementById("important-annual").checked = item ? Boolean(item.annual) : false;
+    document.getElementById("important-reminder").value = item ? String(item.reminder || 0) : "0";
+    document.getElementById("important-notes").value = item ? (item.notes || "") : "";
+    document.getElementById("important-dialog-title").textContent = item ? "Edit important date" : "Add an important date";
+    document.getElementById("delete-important").hidden = !item;
+    document.getElementById("important-dialog").showModal();
+    document.getElementById("important-name").focus();
+  }
+  function render() { renderCalendar(); renderAgenda(); renderTasks(); renderImportantDates(); }
   function openDialog(event = null) {
     form.reset(); document.getElementById("form-error").textContent = "";
     fields.id.value = event ? event.id : ""; fields.title.value = event ? event.title : "";
@@ -300,6 +373,44 @@
       const active = item === button; item.classList.toggle("active", active); item.setAttribute("aria-pressed", String(active));
     });
     renderTasks();
+  }));
+  document.getElementById("add-important-button").addEventListener("click", () => openImportantDialog());
+  document.getElementById("close-important-dialog").addEventListener("click", () => document.getElementById("important-dialog").close());
+  document.getElementById("cancel-important-dialog").addEventListener("click", () => document.getElementById("important-dialog").close());
+  document.getElementById("delete-important").addEventListener("click", () => {
+    const id = document.getElementById("important-id").value;
+    importantDates = importantDates.filter(item => item.id !== id);
+    saveImportantDates(); document.getElementById("important-dialog").close(); renderImportantDates();
+  });
+  document.getElementById("important-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = document.getElementById("important-name").value.trim();
+    const date = document.getElementById("important-date").value;
+    if (!name || !date) {
+      document.getElementById("important-form-error").textContent = "Please add a name and date.";
+      return;
+    }
+    const idField = document.getElementById("important-id");
+    const id = idField.value || makeId("important");
+    const record = {
+      id, name, date,
+      type: document.getElementById("important-type").value,
+      annual: document.getElementById("important-annual").checked,
+      reminder: Number(document.getElementById("important-reminder").value) || 0,
+      notes: document.getElementById("important-notes").value.trim()
+    };
+    const index = importantDates.findIndex(item => item.id === id);
+    if (index >= 0) importantDates[index] = record; else importantDates.push(record);
+    saveImportantDates(); document.getElementById("important-dialog").close(); renderImportantDates();
+  });
+  document.querySelectorAll(".important-filter").forEach(button => button.addEventListener("click", () => {
+    importantFilter = button.dataset.importantFilter;
+    document.querySelectorAll(".important-filter").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    renderImportantDates();
   }));
   timeFormatSelect.addEventListener("change", () => {
     timeFormat = timeFormatSelect.value === "24" ? "24" : "12";

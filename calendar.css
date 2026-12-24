@@ -151,3 +151,31 @@
 
 /* Ensure hidden form fields remain hidden even when label styles define display:grid. */
 .event-dialog [hidden] { display: none !important; }
+
+/* Stage six: Important Dates */
+.important-panel { margin-top: 18px; padding: 22px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.important-topline { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.important-topline h2 { margin-top: 5px; font-size: clamp(1.9rem, 5vw, 2.4rem); }
+.important-intro { margin: 10px 0 0; color: #aeb3a6; font-size: .78rem; line-height: 1.6; }
+.important-summary { margin: 14px 0 12px; color: #aeb3a6; font-size: .72rem; }
+.important-filters { display: flex; flex-wrap: wrap; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid rgba(185,154,101,.16); }
+.important-filter { padding: 7px 10px; border: 1px solid rgba(185,154,101,.22); border-radius: 3px; background: transparent; color: #c9bea8; font: .68rem "DM Sans", sans-serif; cursor: pointer; }
+.important-filter.active { border-color: var(--gold); background: rgba(185,154,101,.14); color: #f0e7d7; }
+.important-list { display: grid; gap: 8px; margin-top: 12px; }
+.important-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid rgba(185,154,101,.15); border-radius: 3px; background: rgba(12,20,15,.22); }
+.important-date-mark { flex: 0 0 43px; color: #c4a675; text-align: center; }
+.important-date-mark strong { display: block; font: 600 1.55rem/1 "Cormorant Garamond", Georgia, serif; }
+.important-date-mark span { font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; }
+.important-main { min-width: 0; flex: 1; }
+.important-main strong { display: block; color: #eee5d2; font: 600 1.28rem/1.2 "Cormorant Garamond", Georgia, serif; overflow-wrap: anywhere; }
+.important-meta { margin-top: 5px; color: #aeb3a6; font-size: .67rem; line-height: 1.5; }
+.important-note { margin-top: 5px; color: #a6aa9e; font-size: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.important-actions { display: flex; gap: 6px; }
+.important-action { padding: 6px 9px; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: #d6c39e; font: .66rem "DM Sans", sans-serif; cursor: pointer; }
+.reminder-pill { display: inline-block; margin-top: 5px; padding: 3px 6px; border: 1px solid rgba(185,154,101,.25); border-radius: 2px; color: #cbb991; font-size: .58rem; }
+@media (max-width: 650px) {
+  .important-panel { padding: 14px; }
+  .important-topline { align-items: flex-start; flex-direction: column; }
+  .important-item { flex-wrap: wrap; }
+  .important-actions { width: 100%; justify-content: flex-end; }
+}

@@ -82,6 +82,23 @@
         </div>
         <div id="task-list" class="task-list"><p class="empty-state">Your task list is waiting for its first little note. ✧</p></div>
       </section>
+
+      <section class="important-panel" aria-labelledby="important-title">
+        <div class="important-topline">
+          <div><p class="eyebrow small">MARK THE MOMENTS</p><h2 id="important-title">Important Dates</h2></div>
+          <button class="gold-button" id="add-important-button" type="button">＋ Add date</button>
+        </div>
+        <p class="important-intro">Keep the dates you never want to miss close at hand.</p>
+        <div class="important-summary" id="important-summary">No important dates saved yet</div>
+        <div class="important-filters" role="group" aria-label="Filter important dates">
+          <button type="button" class="important-filter active" data-important-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="important-filter" data-important-filter="upcoming" aria-pressed="false">Upcoming</button>
+          <button type="button" class="important-filter" data-important-filter="birthdays" aria-pressed="false">Birthdays</button>
+          <button type="button" class="important-filter" data-important-filter="anniversaries" aria-pressed="false">Anniversaries</button>
+          <button type="button" class="important-filter" data-important-filter="other" aria-pressed="false">Other</button>
+        </div>
+        <div id="important-list" class="important-list"><p class="empty-state">Your important dates will find a home here. ✧</p></div>
+      </section>
     </main>
     <footer><span>✦</span><p>Your days, gathered gently.</p><span>✦</span></footer>
   </div>
@@ -143,6 +160,37 @@
         <span class="action-spacer"></span>
         <button class="subtle-button" id="cancel-task-dialog" type="button">Cancel</button>
         <button class="gold-button" type="submit">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="event-dialog important-dialog" id="important-dialog">
+    <form id="important-form" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow small">KEEP THIS DATE CLOSE</p><h2 id="important-dialog-title">Add an important date</h2></div>
+        <button class="close-button" id="close-important-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="important-id">
+      <label>Name<input id="important-name" type="text" maxlength="100" placeholder="What should you remember?" required></label>
+      <div class="form-row">
+        <label>Type
+          <select id="important-type"><option>Birthday</option><option>Anniversary</option><option>Appointment</option><option>Deadline</option><option>Custom</option></select>
+        </label>
+        <label>Date<input id="important-date" type="date" required></label>
+      </div>
+      <label class="check-line"><input id="important-annual" type="checkbox"> Repeat every year</label>
+      <label>Reminder ahead
+        <select id="important-reminder">
+          <option value="0">On the day</option><option value="1">1 day before</option><option value="3">3 days before</option><option value="7">1 week before</option><option value="14">2 weeks before</option><option value="30">1 month before</option>
+        </select>
+      </label>
+      <label>Notes<textarea id="important-notes" rows="3" maxlength="1000" placeholder="Details or a little reminder…"></textarea></label>
+      <p class="form-error" id="important-form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="delete-button" id="delete-important" type="button" hidden>Delete</button>
+        <span class="action-spacer"></span>
+        <button class="subtle-button" id="cancel-important-dialog" type="button">Cancel</button>
+        <button class="gold-button" type="submit">Save date</button>
       </div>
     </form>
   </dialog>
