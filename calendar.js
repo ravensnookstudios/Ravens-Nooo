@@ -52,6 +52,11 @@
   }
   function saveEvents() { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
   function saveTasks() { localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(tasks)); }
+  function makeId(prefix) {
+    return (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+      ? crypto.randomUUID()
+      : `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   }
@@ -162,21 +167,32 @@
     list.querySelectorAll("[data-complete-task]").forEach(input => input.addEventListener("change", () => {
       const task = tasks.find(item => item.id === input.dataset.completeTask);
       if (!task) return;
-      if (input.checked && task.repeat && task.repeat !== "none" && task.dueDate) {
-        const nextDate = parseDate(task.dueDate);
-        if (task.repeat === "daily") nextDate.setDate(nextDate.getDate() + 1);
-        else if (task.repeat === "weekly") nextDate.setDate(nextDate.getDate() + 7);
-        else if (task.repeat === "monthly") nextDate.setMonth(nextDate.getMonth() + 1);
-        else if (task.repeat === "custom") nextDate.setDate(nextDate.getDate() + Math.max(1, Number(task.interval) || 1));
-        const nextTask = {
-          ...task,
-          id: (crypto.randomUUID ? crypto.randomUUID() : `task-${Date.now()}`),
-          dueDate: dateKey(nextDate),
-          completed: false,
-          createdAt: Date.now(),
-          notes: task.notes
-        };
-        tasks.push(nextTask);
+      if (input.checked && task.repeat && task.repeat !== "none") {
+        if (task.dueDate) {
+          const nextDate = parseDate(task.dueDate);
+          if (task.repeat === "daily") nextDate.setDate(nextDate.getDate() + 1);
+          else if (task.repeat === "weekly") nextDate.setDate(nextDate.getDate() + 7);
+          else if (task.repeat === "monthly") nextDate.setMonth(nextDate.getMonth() + 1);
+          else if (task.repeat === "custom") nextDate.setDate(nextDate.getDate() + Math.max(1, Number(task.interval) || 1));
+          else {
+            task.completed = true;
+            saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
+            return;
+          }
+          tasks.push({
+            ...task,
+            id: makeId("task"),
+            dueDate: dateKey(nextDate),
+            completed: false,
+            createdAt: Date.now()
+          });
+        } else {
+          // A repeating task without a due date cannot calculate a next date.
+          // Keep the completion, but do not invent a schedule.
+          task.completed = true;
+          saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
+          return;
+        }
       }
       task.completed = input.checked;
       saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
@@ -233,7 +249,7 @@
     const title = fields.title.value.trim();
     if (!title || !fields.date.value) { document.getElementById("form-error").textContent = "Please add a title and date."; return; }
     if (!fields.allDay.checked && !fields.time.value) { document.getElementById("form-error").textContent = "Please choose a time, or mark this as an all-day event."; return; }
-    const id = fields.id.value || (crypto.randomUUID ? crypto.randomUUID() : `event-${Date.now()}`);
+    const id = fields.id.value || makeId("event");
     const record = { id, title, date: fields.date.value, category: fields.category.value, allDay: fields.allDay.checked, time: fields.allDay.checked ? "" : fields.time.value, notes: fields.notes.value.trim() };
     const index = events.findIndex(item => item.id === id);
     if (index >= 0) events[index] = record; else events.push(record);
@@ -258,7 +274,7 @@
     if (repeat === "custom" && (!taskFields.interval.value || interval < 1)) {
       document.getElementById("task-form-error").textContent = "Choose a repeat interval of at least one day."; return;
     }
-    const id = taskFields.id.value || (crypto.randomUUID ? crypto.randomUUID() : `task-${Date.now()}`);
+    const id = taskFields.id.value || makeId("task");
     const old = tasks.find(item => item.id === id);
     const record = {
       id, title, dueDate: taskFields.dueDate.value, priority: taskFields.priority.value,

@@ -148,3 +148,6 @@
   .task-filter { padding: 7px 9px; }
   .task-sort-control { width: 100%; justify-content: flex-start; }
 }
+
+/* Ensure hidden form fields remain hidden even when label styles define display:grid. */
+.event-dialog [hidden] { display: none !important; }
