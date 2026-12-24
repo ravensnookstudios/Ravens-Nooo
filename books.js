@@ -45,8 +45,13 @@ function exportBackup(){
   const payload={app:"the-ravens-nook",type:"full-backup",version:1,createdAt:new Date().toISOString(),data};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
-  const stamp=new Date().toISOString().slice(0,10);a.href=url;a.download=`ravens-nook-backup-${stamp}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  $("#backup-status").textContent="Your backup file has been prepared. Save it somewhere safe, such as iCloud Drive or Files.";
+  const stamp=new Date().toISOString().slice(0,10),filename=`ravens-nook-backup-${stamp}.json`;
+  a.href=url;a.download=filename;a.rel="noopener";a.textContent=`Tap here to save ${filename}`;
+  a.className="backup-download-link";
+  const status=$("#backup-status");status.textContent="Your backup is ready. If Safari did not download it automatically, use this link:";status.appendChild(document.createTextNode(" "));status.appendChild(a);
+  document.body.appendChild(a);a.click();
+  // Keep the Blob URL alive long enough for iOS Safari to begin the download.
+  window.setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000);
 }
 async function restoreBackup(file){
   if(!file)return;

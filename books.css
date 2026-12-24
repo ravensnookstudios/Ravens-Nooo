@@ -62,16 +62,6 @@
 .backup-status{min-height:1.2em;margin:8px 0 0;color:#d5bd8c;font-size:.74rem}
 @media(max-width:600px){.reading-metrics{grid-template-columns:1fr}.reading-progress-panel h2,.backup-panel h2{font-size:1.75rem}.backup-actions>*{width:100%;text-align:center}.reading-metrics article{padding:13px}}
 
-
-/* Stage 11.1 — reading metrics and restore control layout */
-.reading-metrics article > span { display: block; margin-bottom: 2px; }
-.reading-metrics article > strong { display: block; margin-top: 8px; line-height: 1.05; }
-.backup-actions { align-items: stretch; }
-.backup-actions > * { box-sizing: border-box; min-width: 0; }
-.restore-label { position: relative; }
-.restore-label input { display: none !important; }
-@media (max-width: 600px) {
-  .reading-metrics { grid-template-columns: minmax(0, 1fr); }
-  .backup-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .backup-actions > button, .backup-actions > .restore-label { width: 100%; min-height: 46px; }
-}
+/* Stage 11.2 — reliable iOS backup download fallback */
+.backup-download-link{display:inline-block;margin:8px 0;color:#d7bd86;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.backup-status{overflow-wrap:anywhere}
