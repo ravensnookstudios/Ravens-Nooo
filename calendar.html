@@ -90,6 +90,10 @@
         </div>
         <p class="habit-intro">Small things, tended gently. Every little check-in counts.</p>
         <div class="habit-overview" id="habit-overview">Your garden is ready for its first seed. ✧</div>
+        <div class="habit-stats" id="habit-stats" aria-live="polite">
+          <div class="habit-stat"><span>This week</span><strong id="habit-week-percent">0%</strong><small id="habit-week-detail">0 of 0 planned check-ins</small></div>
+          <div class="habit-stat"><span>This month</span><strong id="habit-month-percent">0%</strong><small id="habit-month-detail">0 of 0 planned check-ins</small></div>
+        </div>
         <div class="habit-list" id="habit-list"><p class="empty-state">Plant a habit to begin your garden. ✧</p></div>
       </section>
 
@@ -185,6 +189,23 @@
       <label>Garden category
         <select id="habit-category"><option>Wellbeing</option><option>Home</option><option>Reading</option><option>Writing</option><option>Creativity</option><option>Learning</option><option>Other</option></select>
       </label>
+      <label>How often would you like to do this?
+        <select id="habit-frequency">
+          <option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="3weekly">3 times a week</option><option value="weekly">Once a week</option><option value="selected">Selected days</option>
+        </select>
+      </label>
+      <fieldset class="habit-days-field" id="habit-days-field" hidden>
+        <legend>Choose your days</legend>
+        <div class="habit-day-choices">
+          <label><input type="checkbox" value="1" class="habit-day-choice"> Mon</label>
+          <label><input type="checkbox" value="2" class="habit-day-choice"> Tue</label>
+          <label><input type="checkbox" value="3" class="habit-day-choice"> Wed</label>
+          <label><input type="checkbox" value="4" class="habit-day-choice"> Thu</label>
+          <label><input type="checkbox" value="5" class="habit-day-choice"> Fri</label>
+          <label><input type="checkbox" value="6" class="habit-day-choice"> Sat</label>
+          <label><input type="checkbox" value="0" class="habit-day-choice"> Sun</label>
+        </div>
+      </fieldset>
       <label>Gentle intention <span class="optional-note">(optional)</span><input id="habit-intention" type="text" maxlength="140" placeholder="A small note to encourage you…"></label>
       <p class="form-error" id="habit-form-error" role="alert"></p>
       <div class="dialog-actions">

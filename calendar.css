@@ -206,3 +206,17 @@
   .habit-card { flex-wrap: wrap; }
   .habit-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* Stage eight: Habit Garden progress and flexible schedules */
+.habit-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:14px 0; }
+.habit-stat { padding:12px; border:1px solid rgba(185,154,101,.2); border-radius:3px; background:rgba(12,20,15,.2); }
+.habit-stat span { display:block; color:#cbb991; font-size:.65rem; letter-spacing:.04em; }
+.habit-stat strong { display:block; margin:4px 0 2px; color:#eee5d2; font:600 1.65rem/1.1 "Cormorant Garamond",Georgia,serif; }
+.habit-stat small { color:#aeb3a6; font-size:.59rem; line-height:1.4; }
+.habit-progress { margin-top:6px; color:#cbb991; font-size:.61rem; }
+.habit-days-field { margin:0; padding:10px; border:1px solid rgba(185,154,101,.2); border-radius:3px; }
+.habit-days-field legend { padding:0 5px; color:#cbb991; font-size:.7rem; }
+.habit-day-choices { display:flex; flex-wrap:wrap; gap:8px 12px; }
+.habit-day-choices label { display:flex; align-items:center; gap:4px; color:#d8d0c0; font-size:.7rem; }
+.habit-day-choices input { accent-color:#b99a65; }
+@media(max-width:420px){.habit-stats{gap:6px}.habit-stat{padding:9px}}

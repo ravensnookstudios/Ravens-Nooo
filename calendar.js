@@ -290,9 +290,56 @@
     }
     return streak;
   }
+  function habitPlannedOn(habit, date) {
+    const frequency = habit.frequency || "daily";
+    const day = date.getDay();
+    if (frequency === "daily") return true;
+    if (frequency === "weekdays") return day >= 1 && day <= 5;
+    if (frequency === "weekly") return day === (Number(habit.weeklyDay ?? 1));
+    if (frequency === "selected") return Array.isArray(habit.days) && habit.days.map(Number).includes(day);
+    if (frequency === "3weekly") return true;
+    return true;
+  }
+  function habitPeriodStats(habit, start, end) {
+    const checks = new Set(Array.isArray(habit.checkins) ? habit.checkins : []);
+    let planned = 0, completed = 0;
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      if (habitPlannedOn(habit, d)) {
+        planned += 1;
+        if (checks.has(dateKey(d))) completed += 1;
+      }
+    }
+    if ((habit.frequency || "daily") === "3weekly") planned = Math.ceil((Math.max(0, Math.round((end-start)/86400000)+1) / 7) * 3);
+    return { planned, completed };
+  }
+  function habitFrequencyLabel(habit) {
+    const frequency = habit.frequency || "daily";
+    if (frequency === "daily") return "Daily";
+    if (frequency === "weekdays") return "Weekdays";
+    if (frequency === "weekly") return "Weekly";
+    if (frequency === "3weekly") return "3 times a week";
+    if (frequency === "selected") {
+      const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      return (habit.days || []).map(Number).sort((a,b)=>a-b).map(day=>names[day]).join(", ") || "Choose days";
+    }
+    return "Daily";
+  }
+  function renderHabitStats() {
+    const now = new Date(today);
+    const weekStart = new Date(now); weekStart.setDate(now.getDate() - 6);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const week = habits.reduce((sum, habit) => { const v=habitPeriodStats(habit,weekStart,now); sum.planned+=v.planned; sum.completed+=v.completed; return sum; }, {planned:0,completed:0});
+    const month = habits.reduce((sum, habit) => { const v=habitPeriodStats(habit,monthStart,now); sum.planned+=v.planned; sum.completed+=v.completed; return sum; }, {planned:0,completed:0});
+    const pct = v => v.planned ? Math.min(100,Math.round(v.completed/v.planned*100)) : 0;
+    document.getElementById("habit-week-percent").textContent = `${pct(week)}%`;
+    document.getElementById("habit-week-detail").textContent = `${week.completed} of ${week.planned} planned check-ins`;
+    document.getElementById("habit-month-percent").textContent = `${pct(month)}%`;
+    document.getElementById("habit-month-detail").textContent = `${month.completed} of ${month.planned} planned check-ins`;
+  }
   function renderHabits() {
     const list = document.getElementById("habit-list");
     const overview = document.getElementById("habit-overview");
+    renderHabitStats();
     const todayKey = dateKey(today);
     const completed = habits.filter(habit => Array.isArray(habit.checkins) && habit.checkins.includes(todayKey)).length;
     overview.textContent = habits.length
@@ -317,7 +364,8 @@
         <input class="habit-check" type="checkbox" data-habit-check="${escapeHtml(habit.id)}" aria-label="Mark ${escapeHtml(habit.name)} complete for today" ${done ? "checked" : ""}>
         <div class="habit-main">
           <div class="habit-name">${escapeHtml(habit.name)}</div>
-          <div class="habit-meta">${escapeHtml(habit.category)} · ${streak} day ${streak === 1 ? "streak" : "streak"}</div>
+          <div class="habit-meta">${escapeHtml(habit.category)} · ${escapeHtml(habitFrequencyLabel(habit))} · ${streak} day streak</div>
+          <div class="habit-progress">${habitPeriodStats(habit, new Date(today.getFullYear(),today.getMonth(),1), today).completed} check-ins this month</div>
           <div class="habit-week" aria-label="Last seven days">${weekDots}</div>
           ${habit.intention ? `<div class="habit-intention">${escapeHtml(habit.intention)}</div>` : ""}
         </div>
@@ -346,6 +394,9 @@
     document.getElementById("habit-name").value = habit ? habit.name : "";
     document.getElementById("habit-category").value = habit ? habit.category : "Wellbeing";
     document.getElementById("habit-intention").value = habit ? (habit.intention || "") : "";
+    document.getElementById("habit-frequency").value = habit ? (habit.frequency || "daily") : "daily";
+    document.querySelectorAll(".habit-day-choice").forEach(box => { box.checked = Boolean(habit && Array.isArray(habit.days) && habit.days.map(Number).includes(Number(box.value))); });
+    document.getElementById("habit-days-field").hidden = document.getElementById("habit-frequency").value !== "selected";
     document.getElementById("habit-dialog-title").textContent = habit ? "Tend this habit" : "Add a habit";
     document.getElementById("delete-habit").hidden = !habit;
     document.getElementById("habit-dialog").showModal();
@@ -452,6 +503,9 @@
     renderTasks();
   }));
   document.getElementById("add-habit-button").addEventListener("click", () => openHabitDialog());
+  document.getElementById("habit-frequency").addEventListener("change", event => {
+    document.getElementById("habit-days-field").hidden = event.target.value !== "selected";
+  });
   document.getElementById("close-habit-dialog").addEventListener("click", () => document.getElementById("habit-dialog").close());
   document.getElementById("cancel-habit-dialog").addEventListener("click", () => document.getElementById("habit-dialog").close());
   document.getElementById("delete-habit").addEventListener("click", () => {
@@ -466,12 +520,20 @@
       document.getElementById("habit-form-error").textContent = "Please give your habit a name.";
       return;
     }
+    const frequency = document.getElementById("habit-frequency").value;
+    const selectedDays = Array.from(document.querySelectorAll(".habit-day-choice:checked")).map(box => Number(box.value));
+    if (frequency === "selected" && !selectedDays.length) {
+      document.getElementById("habit-form-error").textContent = "Choose at least one day for this habit.";
+      return;
+    }
     const id = document.getElementById("habit-id").value || makeId("habit");
     const old = habits.find(item => item.id === id);
     const record = {
       id, name,
       category: document.getElementById("habit-category").value,
       intention: document.getElementById("habit-intention").value.trim(),
+      frequency,
+      days: selectedDays,
       checkins: old && Array.isArray(old.checkins) ? old.checkins : []
     };
     const index = habits.findIndex(item => item.id === id);
