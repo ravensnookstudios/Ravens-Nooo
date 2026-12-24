@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17231d">
+  <title>Calendar & Life | The Raven's Nook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="calendar.css">
+  <script src="calendar.js" defer></script>
+</head>
+<body>
+  <div class="page-shell calendar-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">✦</span><span>THE RAVEN'S NOOK</span></a>
+      <a class="home-link" href="index.html">← Home</a>
+    </header>
+
+    <main>
+      <section class="calendar-intro">
+        <p class="eyebrow small">PLAN & GROW</p>
+        <h1 class="calendar-title">Calendar <em>& Life</em></h1>
+        <p class="intro">A little room for everything life has in store.</p>
+      </section>
+
+      <section class="calendar-panel" aria-label="Calendar">
+        <div class="calendar-toolbar">
+          <div class="month-controls">
+            <button class="icon-button" id="previous-month" type="button" aria-label="Previous month">‹</button>
+            <h2 id="month-label" aria-live="polite"></h2>
+            <button class="icon-button" id="next-month" type="button" aria-label="Next month">›</button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="subtle-button" id="today-button" type="button">Today</button>
+            <button class="gold-button" id="add-event-button" type="button">＋ Add event</button>
+          </div>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid">
+          <div class="weekday">Sun</div><div class="weekday">Mon</div><div class="weekday">Tue</div>
+          <div class="weekday">Wed</div><div class="weekday">Thu</div><div class="weekday">Fri</div><div class="weekday">Sat</div>
+        </div>
+        <p class="calendar-hint">Choose a day to add an event, or select an event to edit it.</p>
+      </section>
+
+      <section class="agenda-panel">
+        <div class="agenda-heading">
+          <div><p class="eyebrow small">ON THE PAGE</p><h2 id="agenda-date">Upcoming events</h2></div>
+          <span class="event-count" id="event-count">0 events</span>
+        </div>
+        <div id="agenda-list" class="agenda-list"><p class="empty-state">Nothing planned yet. A fresh page. ✧</p></div>
+      </section>
+    </main>
+    <footer><span>✦</span><p>Your days, gathered gently.</p><span>✦</span></footer>
+  </div>
+
+  <dialog class="event-dialog" id="event-dialog">
+    <form id="event-form" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow small">A NOTE FOR THE DAY</p><h2 id="dialog-title">Add an event</h2></div>
+        <button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="event-id">
+      <label>Event title<input id="event-title" type="text" maxlength="90" placeholder="What have you planned?" required></label>
+      <div class="form-row">
+        <label>Date<input id="event-date" type="date" required></label>
+        <label>Category
+          <select id="event-category">
+            <option>Personal</option><option>Appointment</option><option>Work</option><option>Birthday</option><option>Anniversary</option><option>Deadline</option><option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label class="check-line"><input id="event-all-day" type="checkbox"> All-day event</label>
+      <label id="time-field">Time<input id="event-time" type="time"></label>
+      <label>Notes<textarea id="event-notes" rows="3" maxlength="1000" placeholder="Anything you want to remember…"></textarea></label>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="delete-button" id="delete-event" type="button" hidden>Delete</button>
+        <span class="action-spacer"></span>
+        <button class="subtle-button" id="cancel-dialog" type="button">Cancel</button>
+        <button class="gold-button" type="submit">Save event</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

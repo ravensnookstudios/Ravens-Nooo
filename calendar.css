@@ -1,0 +1,77 @@
+/* Calendar & Life — stage one */
+.calendar-shell { max-width: 1080px; }
+.home-link { color: #d1c4aa; text-decoration: none; font-size: .8rem; }
+.calendar-intro { padding: 48px 0 28px; }
+.calendar-title { margin-top: 12px; font-size: clamp(3rem, 8vw, 4.7rem); }
+.calendar-intro .intro { margin: 12px 0 0; }
+.calendar-panel, .agenda-panel { padding: 22px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.calendar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }
+.month-controls, .toolbar-actions { display: flex; align-items: center; gap: 10px; }
+.month-controls h2 { min-width: 180px; text-align: center; font-size: 2rem; }
+.icon-button, .subtle-button, .gold-button, .close-button, .delete-button {
+  border: 1px solid var(--line); border-radius: 3px; color: var(--parchment); background: rgba(12,20,15,.5); cursor: pointer; font: inherit;
+}
+.icon-button { width: 36px; height: 36px; color: var(--gold); font-size: 1.5rem; }
+.subtle-button, .gold-button, .delete-button { padding: 10px 14px; font-size: .76rem; }
+.gold-button { border-color: #b99a65; background: #a88755; color: #172019; font-weight: 600; }
+.subtle-button:hover, .icon-button:hover { border-color: var(--gold); }
+.gold-button:hover { background: #c4a675; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.weekday { padding: 8px 2px; color: #c0aa80; text-align: center; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.day-cell { min-height: 104px; padding: 8px; border: 1px solid rgba(185,154,101,.14); border-radius: 3px; background: rgba(12,20,15,.28); text-align: left; color: var(--parchment); cursor: pointer; overflow: hidden; }
+.day-cell:hover, .day-cell:focus-visible { border-color: rgba(185,154,101,.65); outline: none; }
+.day-cell.outside { opacity: .38; }
+.day-cell.today { border-color: var(--gold); background: rgba(185,154,101,.09); }
+.day-number { display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; font-size: .75rem; }
+.today .day-number { background: var(--gold); color: #172019; font-weight: 600; }
+.day-events { display: grid; gap: 4px; margin-top: 6px; }
+.event-chip { display: block; overflow: hidden; padding: 3px 5px; border-left: 2px solid var(--gold); border-radius: 2px; background: rgba(185,154,101,.13); color: #e6dcc7; font-size: .62rem; text-overflow: ellipsis; white-space: nowrap; }
+.event-chip.appointment { border-color: #a6b6a0; }
+.event-chip.work, .event-chip.deadline { border-color: #b77b7b; }
+.event-chip.birthday, .event-chip.anniversary { border-color: #c5a1b6; }
+.more-events { color: #c0aa80; font-size: .6rem; }
+.calendar-hint { margin: 14px 0 0; color: #9da596; font-size: .7rem; }
+.agenda-panel { margin-top: 18px; }
+.agenda-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 12px; }
+.agenda-heading h2 { margin-top: 5px; font-size: 2rem; }
+.event-count { color: #bba77f; font-size: .7rem; }
+.agenda-list { display: grid; gap: 8px; }
+.agenda-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid rgba(185,154,101,.15); border-radius: 3px; background: rgba(12,20,15,.22); }
+.agenda-date-mark { width: 42px; flex: 0 0 42px; text-align: center; color: #c4a675; }
+.agenda-date-mark strong { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.6rem; line-height: 1; }
+.agenda-date-mark span { font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }
+.agenda-details { min-width: 0; flex: 1; }
+.agenda-details strong { display: block; color: #eee5d2; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.3rem; }
+.agenda-details small { color: #aeb3a6; font-size: .68rem; }
+.agenda-edit { padding: 7px 10px; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: #d6c39e; cursor: pointer; }
+.empty-state { padding: 18px 0; color: #aeb3a6; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.2rem; font-style: italic; }
+.event-dialog { width: min(560px, calc(100% - 28px)); max-height: 90vh; overflow: auto; padding: 0; border: 1px solid rgba(185,154,101,.5); border-radius: 6px; background: #1b2a21; color: var(--parchment); box-shadow: 0 20px 70px #0009; }
+.event-dialog::backdrop { background: rgba(5,10,7,.75); backdrop-filter: blur(3px); }
+.event-dialog form { padding: 23px; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; }
+.dialog-heading h2 { margin-top: 5px; }
+.close-button { width: 34px; height: 34px; font-size: 1.4rem; }
+.event-dialog label { display: grid; gap: 7px; margin: 13px 0; color: #d4c5a8; font-size: .72rem; letter-spacing: .04em; }
+.event-dialog input:not([type=checkbox]), .event-dialog select, .event-dialog textarea { width: 100%; padding: 11px; border: 1px solid rgba(185,154,101,.28); border-radius: 3px; background: #111b15; color: var(--parchment); font: .85rem "DM Sans", sans-serif; }
+.event-dialog input:focus, .event-dialog select:focus, .event-dialog textarea:focus { outline: 1px solid var(--gold); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.event-dialog .check-line { display: flex; align-items: center; gap: 9px; }
+.check-line input { accent-color: var(--gold); }
+.dialog-actions { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.action-spacer { flex: 1; }
+.delete-button { border-color: rgba(183,123,123,.5); color: #e2a6a6; }
+.form-error { min-height: 1em; color: #e2a6a6; font-size: .7rem; }
+@media (max-width: 650px) {
+  .calendar-intro { padding: 37px 0 22px; }
+  .calendar-panel, .agenda-panel { padding: 12px; }
+  .calendar-toolbar { align-items: flex-start; flex-direction: column; }
+  .month-controls { width: 100%; justify-content: space-between; }
+  .month-controls h2 { min-width: 0; flex: 1; font-size: 1.8rem; }
+  .toolbar-actions { width: 100%; justify-content: space-between; }
+  .day-cell { min-height: 76px; padding: 4px; }
+  .weekday { font-size: .56rem; letter-spacing: 0; }
+  .day-number { width: 22px; height: 22px; }
+  .event-chip { padding: 3px; font-size: .55rem; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .agenda-item { padding: 9px; }
+}
