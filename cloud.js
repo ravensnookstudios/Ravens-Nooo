@@ -16,6 +16,7 @@
     writing: 'ravensNook.writing.projects.v1',
     characters: 'ravensNook.characters.v1',
     lore: 'ravensNook.lore.v1',
+    loreNotebooks: 'ravensNook.lore.notebooks.v1',
     mindMoods: 'ravensNook.mind.moods.v1',
     mindJournals: 'ravensNook.mind.journals.v1',
     mindShadows: 'ravensNook.mind.shadows.v1',

@@ -37,3 +37,10 @@ NOTES / LIMITATIONS
 - Recipe import and other Stage 23 limitations remain as documented in README_STAGE23.txt.
 - Browser/device notification scheduling is not added in this stage.
 - JavaScript syntax and ZIP integrity are checked during packaging; this is not a live GitHub Pages deployment or a test on your device.
+
+
+CHARACTER ATELIER LOREBOOK UPDATE
+- Lorebooks are now user-created notebooks. Create a notebook before adding entries.
+- Each notebook supports custom folders/categories and entries assigned to a notebook and optional folder.
+- Existing lore entries are preserved and grouped in a notebook named Previously saved lore when no notebooks existed.
+- Notebook metadata is stored in ravensNook.lore.notebooks.v1; lore entries remain in ravensNook.lore.v1 with notebookId/folderId fields.
