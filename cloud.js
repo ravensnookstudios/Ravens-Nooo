@@ -28,7 +28,9 @@
     householdInventory: 'ravensNook.household.inventory.v1',
     householdRecipes: 'ravensNook.household.recipes.v1',
     householdMeals: 'ravensNook.household.meals.v1',
-    householdPrep: 'ravensNook.household.prep.v1'
+    householdPrep: 'ravensNook.household.prep.v1',
+    witchEntries: 'ravensNook.witch.entries.v1',
+    witchPractice: 'ravensNook.witch.practice.v1'
   };
   if (!window.supabase || !window.supabase.createClient) {
     console.error('Raven\'s Nook cloud: Supabase library did not load.');
