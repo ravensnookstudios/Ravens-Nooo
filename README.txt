@@ -1,23 +1,21 @@
-THE RAVEN'S NOOK — STAGE 11: BACKUP & READING PROGRESS
+THE RAVEN'S NOOK — BOOK LIBRARY STAGE 10
 
-This update replaces ONLY these three files in the repository root:
-- books.html
-- books.js
-- books.css
+This update adds the Book Library as a new page and keeps the working Calendar & Life page intact.
 
 Features:
-- Download a full Raven's Nook backup as a JSON file. It includes Book Library records, Calendar & Life events, tasks, important dates, habits, and the calendar time-format preference.
-- Restore a supported full backup after confirmation. Restore replaces the current local browser data with the backup contents.
-- Reading progress: percentage of tracked books finished, series-book completion percentage, number of series, and completed series count.
-- Keeps the Stage 10.1 mobile layout refinements.
+- Add, edit, and delete books.
+- Reading status and overview counts (To Read, Currently Reading, Finished).
+- Main Library, Worth Trying, and Personal TBR shelves.
+- Search by title, author, series, genre, or theme.
+- Filter by status, shelf, and owned status.
+- Sort by Kat Match, title, author, reading status, or personal rating.
+- Series view ordered by book number.
+- Kat Match, Kat Score, personal rating, romance, genre, creature/theme, spice, slow burn, political intrigue, worldbuilding, ownership, platform, format, and notes.
 
 INSTALLATION
 1. Download and extract the ZIP.
-2. Upload the three files above to the ROOT of your existing GitHub repository, replacing the matching files.
-3. Commit to main and refresh the Book Library in Safari.
-4. Tap Download backup and save the JSON file to Files/iCloud Drive.
+2. Upload every included file into the ROOT of your existing GitHub repository, replacing files when asked.
+3. Commit the changes to main.
+4. Open your home page, tap Book Library, and test Add book, Edit, filters, and Series.
 
-IMPORTANT
-- This is a local JSON backup, not cloud sync. Download backups regularly and keep them somewhere safe.
-- Restore replaces current browser data for the included sections. It does not merge records.
-- Calendar & Life files are not modified by this update.
+Your Calendar & Life files are included unchanged. Book entries are stored locally in this browser under ravensNook.books.v1. They do not sync automatically between devices.

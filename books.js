@@ -14,7 +14,8 @@ const BACKUP_KEYS={
   tasks:"ravensNook.calendar.tasks.v1",
   importantDates:"ravensNook.calendar.importantDates.v1",
   habits:"ravensNook.calendar.habits.v1",
-  timeFormat:"ravensNook.calendar.timeFormat.v1"
+  timeFormat:"ravensNook.calendar.timeFormat.v1",
+  writing:"ravensNook.writing.projects.v1"
 };
 function percent(done,total){return total?Math.round(done/total*100):0}
 function renderReadingProgress(){
@@ -60,9 +61,9 @@ async function restoreBackup(file){
   if(!payload||payload.app!=="the-ravens-nook"||payload.type!=="full-backup"||payload.version!==1||!payload.data||!Array.isArray(payload.data.books)){
     $("#backup-status").textContent="This doesn't look like a supported Raven's Nook backup. Nothing was changed.";return;
   }
-  const arrayKeys=["books","events","tasks","importantDates","habits"];
+  const arrayKeys=["books","events","tasks","importantDates","habits","writing"];
   if(arrayKeys.some(k=>payload.data[k]!==undefined&&!Array.isArray(payload.data[k]))){$("#backup-status").textContent="The backup contains an invalid data section. Nothing was changed.";return}
-  if(!confirm("Restore this full Raven's Nook backup? This will replace the books, calendar events, tasks, important dates, and habits currently saved in this browser."))return;
+  if(!confirm("Restore this full Raven's Nook backup? This will replace the books, calendar events, tasks, important dates, habits, and Writing Studio projects currently saved in this browser."))return;
   try{
     for(const name of arrayKeys)localStorage.setItem(BACKUP_KEYS[name],JSON.stringify(payload.data[name]||[]));
     localStorage.setItem(BACKUP_KEYS.timeFormat,payload.data.timeFormat==="24"?"24":"12");
