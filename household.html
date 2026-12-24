@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17231d">
+<title>Home & Household | The Raven's Nook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="household.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="cloud.js" defer></script><script src="household.js" defer></script>
+</head>
+<body><div class="page-shell hh-shell">
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>THE RAVEN'S NOOK</span></a><a class="home-link" href="index.html">← Home</a></header>
+<main>
+<section class="hh-intro"><p class="eyebrow small">TEND THE EVERYDAY</p><h1 class="calendar-title">Home <em>& Household</em></h1><p class="intro">A gentle command center for the people, provisions, and meals that make a home.</p></section>
+<section class="hh-dashboard">
+<div class="hh-dash-head"><div><p class="eyebrow small">A MOMENT TO GATHER</p><h2>Today's household</h2></div><span id="hh-today"></span></div>
+<div class="hh-dash-grid">
+<article><span>Today's household schedule</span><div id="dash-schedule" class="hh-dash-content"></div></article>
+<article><span>Shopping Center</span><div id="dash-shopping" class="hh-dash-content"></div></article>
+<article><span>Inventory alerts</span><div id="dash-inventory" class="hh-dash-content"></div></article>
+<article><span>Expiration tracker</span><div id="dash-expiry" class="hh-dash-content"></div></article>
+<article><span>Today's meals</span><div id="dash-meals" class="hh-dash-content"></div></article>
+<article><span>Meal prep</span><div id="dash-prep" class="hh-dash-content"></div></article>
+</div></section>
+<nav class="hh-tabs" aria-label="Household sections">
+<button class="active" data-tab="calendar">☾ Household Calendar</button><button data-tab="shopping">✧ Shopping Center</button><button data-tab="inventory">♧ Pantry & Inventory</button><button data-tab="meals">❧ Meal Planner & Recipes</button>
+</nav>
+<section class="hh-panel active" id="tab-calendar">
+<div class="hh-section-head"><div><p class="eyebrow small">THREE LIVES, ONE SHARED SPACE</p><h2>Household Calendar</h2></div><button class="gold-button" id="add-house-event">＋ Add event / shift</button></div>
+<div class="hh-card"><h3>Household profiles</h3><p class="hh-muted">Edit the three people whose schedules you keep.</p><div id="profiles" class="profile-grid"></div></div>
+<div class="hh-card"><div class="hh-section-head"><div><h3>Upcoming schedule</h3><p class="hh-muted">Events, appointments, outings, and optional work shifts.</p></div><select id="calendar-filter" aria-label="Filter household calendar"><option value="all">Everyone</option><option value="0">Me</option><option value="1">Partner</option><option value="2">Roommate</option></select></div><div id="house-events" class="hh-list"></div></div>
+</section>
+<section class="hh-panel" id="tab-shopping">
+<div class="hh-section-head"><div><p class="eyebrow small">GATHER WHAT YOU NEED</p><h2>Shopping Center</h2></div><button class="gold-button" id="add-shopping">＋ Add item</button></div>
+<div class="hh-toolbar"><label>Shop by store <select id="store-filter"><option value="all">All stores</option><option>Walmart</option><option>Kroger</option><option>Target</option><option>Amazon</option></select></label><label>Priority <select id="priority-filter"><option value="all">All priorities</option><option>Urgent</option><option>High</option><option>Normal</option><option>Low</option></select></label></div>
+<div id="shopping-lists" class="hh-category-grid"></div>
+</section>
+<section class="hh-panel" id="tab-inventory">
+<div class="hh-section-head"><div><p class="eyebrow small">KNOW WHAT'S ON HAND</p><h2>Pantry & Household Inventory</h2></div><button class="gold-button" id="add-inventory">＋ Add inventory item</button></div>
+<div class="hh-toolbar"><label>Area <select id="inventory-filter"><option value="all">All inventory</option><option value="food">Pantry & Food</option><option value="home">Household</option></select></label><label>View <select id="stock-filter"><option value="all">Everything</option><option value="low">Low / out of stock</option><option value="expiring">Expiring soon</option><option value="expired">Expired</option></select></label></div>
+<div id="inventory-list" class="hh-list"></div>
+</section>
+<section class="hh-panel" id="tab-meals">
+<div class="hh-section-head"><div><p class="eyebrow small">PLAN, PREPARE, ENJOY</p><h2>Meal Planner & Recipe Library</h2></div><button class="gold-button" id="add-recipe">＋ Add recipe</button></div>
+<div class="hh-card"><div class="hh-section-head"><div><h3>Weekly meal plan</h3><p class="hh-muted">Plan meals for one person or the household.</p></div><button class="subtle-button" id="plan-meal">＋ Plan a meal</button></div><div id="meal-plan" class="meal-week"></div></div>
+<div class="hh-card"><h3>Recipe library</h3><div id="recipe-list" class="recipe-grid"></div></div>
+<div class="hh-card"><h3>Meal prep</h3><p class="hh-muted">Track make-ahead meals, storage, and readiness.</p><div id="prep-list" class="hh-list"></div></div>
+</section>
+</main><footer><span>✦</span><p>Made for curious minds and wandering imaginations.</p><span>✦</span></footer></div></body></html>

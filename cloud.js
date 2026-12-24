@@ -21,7 +21,14 @@
     mindShadows: 'ravensNook.mind.shadows.v1',
     mindNotebooks: 'ravensNook.mind.notebooks.v1',
     mindNotes: 'ravensNook.mind.notes.v1',
-    mindMoodLibrary: 'ravensNook.mind.moodLibrary.v1'
+    mindMoodLibrary: 'ravensNook.mind.moodLibrary.v1',
+    householdProfiles: 'ravensNook.household.profiles.v1',
+    householdEvents: 'ravensNook.household.events.v1',
+    householdShopping: 'ravensNook.household.shopping.v1',
+    householdInventory: 'ravensNook.household.inventory.v1',
+    householdRecipes: 'ravensNook.household.recipes.v1',
+    householdMeals: 'ravensNook.household.meals.v1',
+    householdPrep: 'ravensNook.household.prep.v1'
   };
   if (!window.supabase || !window.supabase.createClient) {
     console.error('Raven\'s Nook cloud: Supabase library did not load.');
