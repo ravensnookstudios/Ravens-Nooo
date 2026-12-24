@@ -8,6 +8,8 @@
   const LAST_SYNC_KEY = 'ravensNook.cloud.lastSuccessfulSync.v1';
   const DATA_KEYS = {
     books: 'ravensNook.books.v1',
+    readingRecords: 'ravensNook.reading.records.v1',
+    readingChallenges: 'ravensNook.reading.challenges.v1',
     events: 'ravensNook.calendar.events.v1',
     tasks: 'ravensNook.calendar.tasks.v1',
     importantDates: 'ravensNook.calendar.importantDates.v1',

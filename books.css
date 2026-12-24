@@ -75,3 +75,61 @@
   .backup-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .backup-actions > button, .backup-actions > .restore-label { width: 100%; min-height: 46px; }
 }
+
+
+/* Stage 38 — The Reading Nook */
+.rn-reading-welcome{padding:8px 0 18px}
+.rn-reading-welcome h2{font-size:clamp(2rem,5vw,3rem);margin:4px 0;color:var(--parchment)}
+.rn-reading-welcome h2 em{color:#c4a675;font-weight:500}
+.rn-reading-welcome>p:last-child{color:#b7b7a8;font-size:.8rem;margin:5px 0}
+.rn-reading-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:8px 0 18px}
+.rn-reading-stats article{min-width:0;padding:14px;border:1px solid var(--line);border-radius:5px;background:rgba(13,22,17,.28)}
+.rn-reading-stats span{display:block;color:#b7b7a8;font-size:.7rem}
+.rn-reading-stats strong{display:block;margin-top:6px;color:var(--parchment);font:600 1.8rem "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere}
+.rn-subpanel{margin:16px 0;padding:18px;border:1px solid var(--line);border-radius:5px;background:rgba(13,22,17,.2)}
+.rn-subheading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.rn-subheading h3{font-size:1.7rem;margin:3px 0}
+.rn-inline-filter{display:flex;align-items:center;gap:7px;color:#c9c0aa;font-size:.72rem}
+.rn-inline-filter select,.rn-form input,.rn-form select,.rn-form textarea,.rn-edit-form input,.rn-edit-form select,.rn-edit-form textarea{min-width:0;border:1px solid rgba(185,154,101,.3);border-radius:3px;background:#101a14;color:var(--parchment);padding:10px;font: .8rem "DM Sans",sans-serif}
+.rn-reading-list,.rn-challenges{display:grid;gap:10px}
+.rn-reading-card{padding:15px;border:1px solid var(--line);border-radius:5px;background:rgba(31,45,36,.5)}
+.rn-reading-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rn-reading-card h4{font:600 1.35rem "Cormorant Garamond",Georgia,serif;margin:0;color:var(--parchment)}
+.rn-reading-author{font-size:.7rem;color:#aeb3a6;margin:3px 0 9px}
+.rn-reading-actions{display:flex;flex-wrap:wrap;gap:6px}
+.rn-reading-actions button,.rn-journal-actions button,.rn-challenge-actions button{border:1px solid var(--line);border-radius:3px;background:transparent;color:#d8c8a8;padding:7px 9px;font-size:.68rem}
+.rn-reading-progress{display:flex;align-items:center;gap:9px;margin:9px 0}
+.rn-reading-progress .progress-track{flex:1}
+.rn-reading-progress small{color:#c9bd9f;font-size:.68rem;white-space:nowrap}
+.rn-reading-meta{color:#b7b7a8;font-size:.68rem;line-height:1.6}
+.rn-edit-form,.rn-form{margin-top:12px;padding:14px;border:1px solid var(--line);background:rgba(13,22,17,.4);border-radius:4px}
+.rn-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.rn-form-grid label{display:flex;flex-direction:column;gap:6px;color:#c9c0aa;font-size:.72rem}
+.rn-wide{grid-column:1/-1}
+.rn-edit-form .form-actions,.rn-form .form-actions{margin-top:12px}
+.rn-journal{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rn-journal h5{font:600 1.15rem "Cormorant Garamond",Georgia,serif;margin:0 0 9px;color:#d8c8a8}
+.rn-journal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rn-journal-fields label{display:flex;flex-direction:column;gap:5px;color:#c9c0aa;font-size:.68rem}
+.rn-journal-fields .wide{grid-column:1/-1}
+.rn-journal-fields textarea{min-height:64px;resize:vertical}
+.rn-journal-fields input,.rn-journal-fields textarea{width:100%;min-width:0;border:1px solid rgba(185,154,101,.3);border-radius:3px;background:#101a14;color:var(--parchment);padding:9px;font: .78rem "DM Sans",sans-serif}
+.rn-challenge-card{padding:14px;border:1px solid var(--line);border-radius:5px;background:rgba(31,45,36,.5)}
+.rn-challenge-card h4{font:600 1.2rem "Cormorant Garamond",Georgia,serif;margin:0}
+.rn-challenge-card p{color:#b7b7a8;font-size:.7rem;line-height:1.55}
+.rn-challenge-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rn-empty{color:#aeb3a6;font-size:.76rem;padding:12px 2px}
+.rn-small-note{color:#aeb3a6;font-size:.66rem;line-height:1.5}
+@media(max-width:650px){
+ .rn-reading-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rn-subpanel{padding:13px}
+ .rn-subheading{align-items:flex-start;flex-wrap:wrap}
+ .rn-subheading>#rn-add-challenge{width:100%}
+ .rn-form-grid,.rn-journal-fields{grid-template-columns:1fr}
+ .rn-wide,.rn-journal-fields .wide{grid-column:auto}
+ .rn-reading-card-head{flex-direction:column}
+ .rn-reading-actions{width:100%}
+ .rn-reading-actions button{flex:1 1 auto;min-height:40px}
+ .rn-inline-filter{width:100%;justify-content:space-between}
+ .rn-inline-filter select{flex:1}
+}
