@@ -43,3 +43,21 @@
   .book-title-line { gap: 6px; }
   .status-pill { font-size: .58rem; }
 }
+
+/* Stage 11 — reading progress and full-app backup */
+.reading-progress-panel h2,.backup-panel h2{font-size:2rem;margin:4px 0 14px}
+.reading-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.reading-metrics article{min-width:0;padding:15px;border:1px solid var(--line);border-radius:4px;background:rgba(13,22,17,.24)}
+.reading-metrics article>span{color:#c9c0aa;font-size:.74rem}
+.reading-metrics strong{display:block;margin-top:8px;color:var(--parchment);font:600 2rem "Cormorant Garamond",Georgia,serif}
+.reading-metrics p{margin:4px 0 10px;color:#aeb3a6;font-size:.7rem;line-height:1.5}
+.progress-track{height:6px;overflow:hidden;border-radius:8px;background:rgba(185,154,101,.14)}
+.progress-track span{display:block;width:0;height:100%;border-radius:8px;background:var(--gold);transition:width .2s ease}
+.progress-note,.backup-copy,.backup-note{color:#b7b7a8;font-size:.76rem;line-height:1.65}
+.progress-note{margin:16px 0 0}
+.backup-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.restore-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.restore-label input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.backup-note{font-size:.68rem;opacity:.85}
+.backup-status{min-height:1.2em;margin:8px 0 0;color:#d5bd8c;font-size:.74rem}
+@media(max-width:600px){.reading-metrics{grid-template-columns:1fr}.reading-progress-panel h2,.backup-panel h2{font-size:1.75rem}.backup-actions>*{width:100%;text-align:center}.reading-metrics article{padding:13px}}

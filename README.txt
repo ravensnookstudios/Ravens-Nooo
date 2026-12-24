@@ -1,13 +1,23 @@
-THE RAVEN'S NOOK — STAGE 10.1 MOBILE LAYOUT FIX
+THE RAVEN'S NOOK — STAGE 11: BACKUP & READING PROGRESS
 
-This is a focused CSS-only update for the Book Library page.
-It improves narrow-screen sizing for the title, filters, book cards, action buttons, and series cards.
+This update replaces ONLY these three files in the repository root:
+- books.html
+- books.js
+- books.css
 
-INSTALL:
-1. Extract this ZIP.
-2. Upload books.css to the ROOT of your GitHub repository.
-3. Replace the existing books.css file.
-4. Commit the change to main.
-5. Refresh the Book Library page in Safari.
+Features:
+- Download a full Raven's Nook backup as a JSON file. It includes Book Library records, Calendar & Life events, tasks, important dates, habits, and the calendar time-format preference.
+- Restore a supported full backup after confirmation. Restore replaces the current local browser data with the backup contents.
+- Reading progress: percentage of tracked books finished, series-book completion percentage, number of series, and completed series count.
+- Keeps the Stage 10.1 mobile layout refinements.
 
-No JavaScript or storage files are changed. Existing book entries and Calendar & Life data are untouched.
+INSTALLATION
+1. Download and extract the ZIP.
+2. Upload the three files above to the ROOT of your existing GitHub repository, replacing the matching files.
+3. Commit to main and refresh the Book Library in Safari.
+4. Tap Download backup and save the JSON file to Files/iCloud Drive.
+
+IMPORTANT
+- This is a local JSON backup, not cloud sync. Download backups regularly and keep them somewhere safe.
+- Restore replaces current browser data for the included sections. It does not merge records.
+- Calendar & Life files are not modified by this update.
