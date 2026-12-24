@@ -69,7 +69,7 @@
     #rn-cloud button{min-height:40px;padding:8px 13px;border:1px solid #9b8658;border-radius:9px;background:#29382e;color:#f3ead7;font:inherit;cursor:pointer}
     #rn-cloud button:disabled{opacity:.55;cursor:wait}#rn-cloud .rn-actions{display:flex;flex-wrap:wrap;gap:8px}#rn-cloud .rn-note{font-size:12px;color:#c1c1b5;margin:0}#rn-cloud .rn-msg{font-size:13px;color:#e2c987;margin:0;overflow-wrap:anywhere}
     #rn-cloud .rn-user{font-size:12px;color:#c8c4b8;overflow-wrap:anywhere}
-    #rn-cloud .rn-meta{font-size:12px;color:#bdb9aa;margin:0}#rn-cloud .rn-storage-report{padding:9px 10px;border:1px solid #756746;border-radius:9px;background:#101b16;white-space:pre-wrap;overflow-wrap:anywhere}#rn-cloud .rn-counts{font-size:12px;color:#d6c9a8;margin:0;overflow-wrap:anywhere}
+    #rn-cloud .rn-meta{font-size:12px;color:#bdb9aa;margin:0}#rn-cloud .rn-counts{font-size:12px;color:#d6c9a8;margin:0;overflow-wrap:anywhere}
   `;
   style.textContent += `
     #rn-cloud .rn-remember{display:flex;align-items:center;gap:8px;color:#d8d0bd;font-size:12px;margin:2px 0}
@@ -81,10 +81,10 @@
   host.innerHTML = `<details><summary><span>☁ The Nook's Cloud Sync</span><span class="rn-state" id="rn-cloud-state">Not signed in</span></summary>
     <div class="rn-body"><p class="rn-note">Sign in to sync this browser with your private Raven's Nook cloud account. Your existing local data is kept.</p>
     <div id="rn-auth"><input id="rn-email" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address"><input id="rn-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><label class="rn-remember"><input id="rn-remember" type="checkbox" checked> <span>Stay signed in on this device</span></label><div class="rn-actions"><button id="rn-signin" type="button">Sign in</button><button id="rn-signup" type="button">Create account</button><button id="rn-reset" type="button">Reset password</button></div></div>
-    <div id="rn-account" hidden><div class="rn-user" id="rn-user"></div><div class="rn-actions"><button id="rn-sync" type="button">Sync now</button><button id="rn-storage-check" type="button">Check storage</button><button id="rn-signout" type="button">Sign out</button></div></div>
+    <div id="rn-account" hidden><div class="rn-user" id="rn-user"></div><div class="rn-actions"><button id="rn-sync" type="button">Sync now</button><button id="rn-signout" type="button">Sign out</button></div></div>
     <p class="rn-msg" id="rn-cloud-message" role="status" aria-live="polite"></p>
     <p class="rn-meta" id="rn-cloud-last-sync">Last successful sync: Not recorded in this browser</p>
-    <p class="rn-counts" id="rn-cloud-counts"></p><div id="rn-storage-report" class="rn-meta" hidden aria-live="polite"></div>
+    <p class="rn-counts" id="rn-cloud-counts"></p>
     <p class="rn-note">Changes merge by item ID. Only changed collections are written back to reduce unnecessary storage usage. Items with explicit updatedAt/updated_at timestamps use the newest version; older entries without timestamps use this browser's copy. Deletions are tracked and shared across browsers. Keep your JSON backup as an additional safeguard.</p></div></details>`;
   const insert = () => {
     const bar = document.querySelector('.topbar');
@@ -182,6 +182,19 @@
     const time = value ? Date.parse(value) : NaN;
     return Number.isFinite(time) ? time : null;
   }
+  function mergeFavorites(local, cloud) {
+    const map = new Map();
+    // Page favorites use URL identity; item favorites use their stable item key.
+    // Keep the local version when duplicate copies exist, but retain distinct favorites.
+    for (const item of [...(Array.isArray(cloud) ? cloud : []), ...(Array.isArray(local) ? local : [])]) {
+      if (!item || typeof item !== 'object') continue;
+      const identity = item.item && item.key ? `item:${String(item.key)}` :
+        (!item.item && item.url ? `page:${String(item.url)}` : null);
+      if (identity) map.set(identity, item);
+      else map.set(`unkeyed:${map.size}`, item);
+    }
+    return [...map.values()];
+  }
   function mergeItemsWithVersions(local, cloud, deletedIds) {
     const map = new Map();
     (Array.isArray(cloud) ? cloud : []).forEach((item, i) => {
@@ -203,48 +216,6 @@
     return [...map.entries()].filter(([id]) => !deleted.has(id)).map(([, item]) => item);
   }
 
-  const byteLength = value => {
-    try { return new Blob([String(value ?? '')]).size; }
-    catch { return String(value ?? '').length * 2; }
-  };
-  function inspectLocalStorage() {
-    const rows = [];
-    let total = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key) continue;
-      let value = '';
-      try { value = localStorage.getItem(key) || ''; } catch {}
-      const bytes = byteLength(key) + byteLength(value);
-      total += bytes;
-      if (key.startsWith('ravensNook.')) rows.push({ key, bytes });
-    }
-    rows.sort((a, b) => b.bytes - a.bytes);
-    return { total, rows, appTotal: rows.reduce((sum, row) => sum + row.bytes, 0) };
-  }
-  async function showStorageReport() {
-    const report = $('rn-storage-report');
-    report.hidden = false;
-    report.classList.add('rn-storage-report');
-    report.textContent = 'Checking browser storage…';
-    const local = inspectLocalStorage();
-    let estimateText = 'Browser storage estimate: unavailable in this browser.';
-    try {
-      if (navigator.storage && navigator.storage.estimate) {
-        const estimate = await navigator.storage.estimate();
-        const used = Number(estimate.usage), quota = Number(estimate.quota);
-        if (Number.isFinite(used) && Number.isFinite(quota)) {
-          const mb = n => (n / 1048576).toFixed(2) + ' MB';
-          estimateText = `Origin storage estimate: ${mb(used)} used of ${mb(quota)} (${(Math.max(0, quota-used) / 1048576).toFixed(2)} MB available)`;
-        }
-      }
-    } catch { estimateText = 'Browser storage estimate could not be read.'; }
-    const fmt = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(2)} MB`;
-    const largest = local.rows.slice(0, 8).map(row => `• ${row.key}: ${fmt(row.bytes)}`).join('\n') || '• No Raven’s Nook localStorage keys found.';
-    report.textContent = `Storage diagnostics (read-only)\nRaven’s Nook localStorage: ${fmt(local.appTotal)}\nAll localStorage: ${fmt(local.total)}\n${estimateText}\n\nLargest Raven’s Nook entries:\n${largest}\n\nThis check does not delete, move, or modify any data.`;
-  }
-  $('rn-storage-check').addEventListener('click', showStorageReport);
-
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
     syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and syncing only collections that have changed…');
@@ -263,7 +234,9 @@
         } else {
           const deleted = [...new Set([...readTombstones(name), ...(remotePayload && Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds.map(String) : [])])];
           mergedTombstones[name] = deleted;
-          merged[name] = mergeItemsWithVersions(local, remote, deleted);
+          merged[name] = name === 'favorites'
+            ? mergeFavorites(local, remote)
+            : mergeItemsWithVersions(local, remote, deleted);
         }
         const nextPayload = name === 'timeFormat'
           ? { value: merged[name] }
@@ -272,47 +245,22 @@
           changedRecords.push({ user_id: currentUser.id, data_type: name, item_id: 'collection', payload: nextPayload });
         }
       }
-      const localWrites = [];
-      for (const [name, value] of Object.entries(merged)) {
-        const key = DATA_KEYS[name];
-        const next = name === 'timeFormat' ? value : JSON.stringify(value);
-        if (localStorage.getItem(key) !== next) localWrites.push({ name, key, next, value, previous: localStorage.getItem(key) });
-      }
-      const requiredBytes = localWrites.reduce((sum, entry) => sum + Math.max(0, byteLength(entry.next) - byteLength(entry.previous || '')), 0);
-      // Preflight is advisory; Safari may not expose a reliable quota estimate.
-      if (navigator.storage && navigator.storage.estimate) {
-        const estimate = await navigator.storage.estimate();
-        if (Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage)) {
-          const available = estimate.quota - estimate.usage;
-          if (requiredBytes > available) throw new Error(`Local storage preflight stopped sync: approximately ${Math.ceil(requiredBytes/1024)} KB of local writes are needed, but the browser reports approximately ${Math.max(0, Math.floor(available/1024))} KB available. No cloud or local collection writes were started. Export a JSON backup and run Check storage for details.`);
-        }
-      }
-      // Write local merged data first. If any write fails, restore the original values
-      // before attempting cloud writes, avoiding a partially merged local collection set.
-      const applied = [];
-      suppress = true;
-      try {
-        for (const entry of localWrites) {
-          originalSetItem.call(localStorage, entry.key, entry.next);
-          applied.push(entry);
-          if (entry.name !== 'timeFormat') previousLocal.set(entry.key, entry.value);
-        }
-      } catch (localError) {
-        for (const entry of applied.reverse()) {
-          try {
-            if (entry.previous === null) localStorage.removeItem(entry.key);
-            else originalSetItem.call(localStorage, entry.key, entry.previous);
-            if (entry.name !== 'timeFormat') previousLocal.set(entry.key, parseCollection(entry.previous));
-          } catch (rollbackError) { console.error('Raven’s Nook local rollback warning:', rollbackError); }
-        }
-        throw new Error(`Local Safari storage write failed before cloud upload. Existing local values were restored where possible. ${localError.message || localError}`);
-      } finally { suppress = false; }
       if (changedRecords.length) {
         const { error: writeError } = await client.from(TABLE).upsert(changedRecords, { onConflict: 'user_id,data_type,item_id' });
         if (writeError) throw writeError;
       }
+      const localWrites = [];
+      for (const [name, value] of Object.entries(merged)) {
+        const key = DATA_KEYS[name];
+        const next = name === 'timeFormat' ? value : JSON.stringify(value);
+        if (localStorage.getItem(key) !== next) localWrites.push({ name, key, next, value });
+      }
       suppress = true;
       try {
+        for (const entry of localWrites) {
+          originalSetItem.call(localStorage, entry.key, entry.next);
+          if (entry.name !== 'timeFormat') previousLocal.set(entry.key, entry.value);
+        }
         for (const [name, ids] of Object.entries(mergedTombstones)) {
           const tombstoneKey = TOMBSTONE_PREFIX + name;
           const tombstoneValue = JSON.stringify(ids);
