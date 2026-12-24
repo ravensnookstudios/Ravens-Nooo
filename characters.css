@@ -2,3 +2,32 @@
 @media(max-width:650px){.atelier-intro{padding:45px 4px 38px}.atelier-heading{align-items:stretch;flex-direction:column}.atelier-heading .gold-button{width:100%}.atelier-summary{gap:8px}.atelier-summary article{padding:13px 10px}.atelier-summary span{font-size:.7rem}.atelier-tools,.character-grid,.lore-grid,.detail-content{grid-template-columns:1fr}.atelier-tools{gap:12px}.character-card,.lore-card{padding:17px}.panel-heading{align-items:flex-start;flex-direction:column}.panel-heading .gold-button{width:100%}.detail-field.wide{grid-column:auto}.detail-top{align-items:flex-start}.detail-actions{width:100%}.detail-actions button{flex:1}.form-grid{grid-template-columns:1fr}.atelier-dialog{max-height:84vh}}
 .profile-section{border:1px solid var(--line);border-radius:12px;padding:13px}.profile-section summary{color:var(--gold);font-family:"Cormorant Garamond",serif;font-size:1.35rem;cursor:pointer;margin-bottom:10px}.profile-section[open] summary{margin-bottom:14px}.profile-section label{margin:12px 0}.profile-section textarea{resize:vertical;min-height:68px}
 .atelier-intro .books-title{max-width:100%;font-size:clamp(2.35rem,10vw,4.6rem);line-height:1.02;overflow-wrap:anywhere;margin:8px 0 0}.atelier-intro .books-title em{color:#c4a675;font-weight:500}
+
+/* Stage 13.1 — mobile containment and readable lore cards */
+.atelier-shell,
+.atelier-shell main,
+#atelier-dashboard,
+.lore-section,
+#lore-list,
+#character-list { min-width: 0; max-width: 100%; }
+.lore-section { width: 100%; }
+.lore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lore-card { width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.lore-card small,
+.lore-card h4,
+.lore-card p { max-width: 100%; overflow-wrap: anywhere; word-break: normal; }
+.lore-card .reference-actions { min-width: 0; flex-wrap: wrap; }
+@media (max-width: 650px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  .atelier-shell { width: calc(100% - 30px); max-width: 520px; }
+  .atelier-shell main, #atelier-dashboard, .lore-section { width: 100%; }
+  .lore-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lore-card { padding: 16px; }
+  .lore-card h4 { font-size: clamp(1.45rem, 7vw, 1.8rem); }
+  .lore-card .reference-actions button { flex: 0 1 auto; }
+  .panel-heading { min-width: 0; width: 100%; }
+  .panel-heading > div { min-width: 0; max-width: 100%; }
+  .panel-heading h3 { overflow-wrap: anywhere; }
+  .panel-heading .gold-button { width: 100%; max-width: 100%; }
+  .muted { overflow-wrap: anywhere; }
+}
