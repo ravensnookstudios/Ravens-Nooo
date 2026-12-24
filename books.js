@@ -15,7 +15,9 @@ const BACKUP_KEYS={
   importantDates:"ravensNook.calendar.importantDates.v1",
   habits:"ravensNook.calendar.habits.v1",
   timeFormat:"ravensNook.calendar.timeFormat.v1",
-  writing:"ravensNook.writing.projects.v1"
+  writing:"ravensNook.writing.projects.v1",
+  characters:"ravensNook.characters.v1",
+  lore:"ravensNook.lore.v1"
 };
 function percent(done,total){return total?Math.round(done/total*100):0}
 function renderReadingProgress(){
@@ -61,14 +63,14 @@ async function restoreBackup(file){
   if(!payload||payload.app!=="the-ravens-nook"||payload.type!=="full-backup"||payload.version!==1||!payload.data||!Array.isArray(payload.data.books)){
     $("#backup-status").textContent="This doesn't look like a supported Raven's Nook backup. Nothing was changed.";return;
   }
-  const arrayKeys=["books","events","tasks","importantDates","habits","writing"];
+  const arrayKeys=["books","events","tasks","importantDates","habits","writing","characters","lore"];
   if(arrayKeys.some(k=>payload.data[k]!==undefined&&!Array.isArray(payload.data[k]))){$("#backup-status").textContent="The backup contains an invalid data section. Nothing was changed.";return}
-  if(!confirm("Restore this full Raven's Nook backup? This will replace the books, calendar events, tasks, important dates, habits, and Writing Studio projects currently saved in this browser."))return;
+  if(!confirm("Restore this full Raven's Nook backup? This will replace the books, calendar events, tasks, important dates, habits, Writing Studio projects, characters, and lore currently saved in this browser."))return;
   try{
     for(const name of arrayKeys)localStorage.setItem(BACKUP_KEYS[name],JSON.stringify(payload.data[name]||[]));
     localStorage.setItem(BACKUP_KEYS.timeFormat,payload.data.timeFormat==="24"?"24":"12");
     books=load();render();
-    $("#backup-status").textContent="Backup restored. Your Book Library has been refreshed. Reload Calendar & Life if it is already open.";
+    $("#backup-status").textContent="Backup restored. Your Book Library has been refreshed. Reload the other sections if they are already open.";
   }catch(error){$("#backup-status").textContent="The backup could not be fully restored. Check available browser storage and try again."}
 }
 function renderBooks(){const q=$("#book-search").value.toLowerCase(),status=$("#filter-status").value,shelf=$("#filter-shelf").value,owned=$("#filter-owned").value,sort=$("#sort-books").value;let list=books.filter(b=>(status==="All"||b.status===status)&&(shelf==="All"||(b.shelf||"Main Library")===shelf)&&(owned==="All"||(b.owned||"No")===owned)&&[b.title,b.author,b.series,b.genre,b.theme].join(" ").toLowerCase().includes(q));list.sort((a,b)=>sort==="match"?(Number(b.match)||0)-(Number(a.match)||0):sort==="rating"?(Number(b.rating)||0)-(Number(a.rating)||0):sort==="author"?(a.author||"").localeCompare(b.author||""):sort==="status"?(a.status||"").localeCompare(b.status||""):(a.title||"").localeCompare(b.title||""));$("#result-count").textContent=`${list.length} ${list.length===1?"book":"books"}`;$("#book-list").innerHTML=list.length?list.map(b=>{const detail=[b.author,b.series?`Series: ${b.series}`:"",b.seriesStatus?`Series ${b.seriesStatus}`:"",b.seriesOrder?`Book #${b.seriesOrder}`:"",b.genre,b.theme,b.match?`Kat Match: ${b.match}%`:"",b.score?`Kat Score: ${b.score}/10`:"",b.rating?`Your rating: ${b.rating}/10`:"",b.owned==="Yes"?`Owned${b.platform?` · ${b.platform}`:""}`:"",b.format,b.romance?`Romance: ${b.romance}`:"",b.spice?`Spice: ${b.spice}/5`:"",b.slowBurn?`Slow burn: ${b.slowBurn}`:"",b.political?`Political intrigue: ${b.political}`:"",b.worldbuilding].filter(Boolean).join(" · ");return `<article class="book-card"><div class="book-card-content"><div class="book-title-line"><h3>${esc(b.title)}</h3><span class="status-pill">${esc(b.status||"To Read")}</span></div><p class="book-detail">${esc(detail)}</p>${b.notes?`<p class="book-notes">${esc(b.notes)}</p>`:""}<div class="book-badges"><span>${esc(b.shelf||"Main Library")}</span>${Number(b.match)>=75?'<span class="gold-badge">Kat Match 75%+</span>':""}</div></div><div class="book-actions"><button type="button" data-edit="${esc(b.id)}">Edit</button><button type="button" data-delete="${esc(b.id)}">Delete</button></div></article>`}).join(""):'<p class="empty-state">No books match those filters. Try another shelf or add a story. ✧</p>'}
