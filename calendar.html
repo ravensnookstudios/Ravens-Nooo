@@ -59,6 +59,20 @@
         </div>
         <div id="agenda-list" class="agenda-list"><p class="empty-state">Nothing planned yet. A fresh page. ✧</p></div>
       </section>
+
+      <section class="tasks-panel" aria-labelledby="tasks-title">
+        <div class="tasks-topline">
+          <div><p class="eyebrow small">ONE THING AT A TIME</p><h2 id="tasks-title">Tasks & To-Do Lists</h2></div>
+          <button class="gold-button" id="add-task-button" type="button">＋ Add task</button>
+        </div>
+        <div class="task-summary" id="task-summary" aria-live="polite">No tasks yet</div>
+        <div class="task-filters" role="group" aria-label="Filter tasks">
+          <button type="button" class="task-filter active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="task-filter" data-filter="open" aria-pressed="false">To do</button>
+          <button type="button" class="task-filter" data-filter="completed" aria-pressed="false">Completed</button>
+        </div>
+        <div id="task-list" class="task-list"><p class="empty-state">Your task list is waiting for its first little note. ✧</p></div>
+      </section>
     </main>
     <footer><span>✦</span><p>Your days, gathered gently.</p><span>✦</span></footer>
   </div>
@@ -88,6 +102,38 @@
         <span class="action-spacer"></span>
         <button class="subtle-button" id="cancel-dialog" type="button">Cancel</button>
         <button class="gold-button" type="submit">Save event</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="event-dialog task-dialog" id="task-dialog">
+    <form id="task-form" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow small">A LITTLE STEP FORWARD</p><h2 id="task-dialog-title">Add a task</h2></div>
+        <button class="close-button" id="close-task-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="task-id">
+      <label>Task<input id="task-title" type="text" maxlength="100" placeholder="What needs doing?" required></label>
+      <div class="form-row">
+        <label>Due date <span class="optional-note">(optional)</span><input id="task-due-date" type="date"></label>
+        <label>Priority
+          <select id="task-priority"><option>Normal</option><option>Low</option><option>High</option><option>Urgent</option></select>
+        </label>
+      </div>
+      <label>Category
+        <select id="task-category"><option>Personal</option><option>Work</option><option>Household</option><option>Reading</option><option>Writing</option><option>Other</option></select>
+      </label>
+      <label>Repeat
+        <select id="task-repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="custom">Every set number of days</option></select>
+      </label>
+      <label id="task-repeat-interval-field" hidden>Repeat every (days)<input id="task-repeat-interval" type="number" min="1" max="365" value="2"></label>
+      <label>Notes<textarea id="task-notes" rows="3" maxlength="1000" placeholder="Details, links, or reminders…"></textarea></label>
+      <p class="form-error" id="task-form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="delete-button" id="delete-task" type="button" hidden>Delete</button>
+        <span class="action-spacer"></span>
+        <button class="subtle-button" id="cancel-task-dialog" type="button">Cancel</button>
+        <button class="gold-button" type="submit">Save task</button>
       </div>
     </form>
   </dialog>
