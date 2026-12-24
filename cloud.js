@@ -5,6 +5,7 @@
   const SUPABASE_URL = 'https://xfxxuekfoewcsgumwnym.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_dG9lOVDIcyw8LWUVZRsGZw_QBUmUMV4';
   const TABLE = 'ravens_nook_data';
+  const LAST_SYNC_KEY = 'ravensNook.cloud.lastSuccessfulSync.v1';
   const DATA_KEYS = {
     books: 'ravensNook.books.v1',
     events: 'ravensNook.calendar.events.v1',
@@ -35,6 +36,7 @@
     #rn-cloud button{min-height:40px;padding:8px 13px;border:1px solid #9b8658;border-radius:9px;background:#29382e;color:#f3ead7;font:inherit;cursor:pointer}
     #rn-cloud button:disabled{opacity:.55;cursor:wait}#rn-cloud .rn-actions{display:flex;flex-wrap:wrap;gap:8px}#rn-cloud .rn-note{font-size:12px;color:#c1c1b5;margin:0}#rn-cloud .rn-msg{font-size:13px;color:#e2c987;margin:0;overflow-wrap:anywhere}
     #rn-cloud .rn-user{font-size:12px;color:#c8c4b8;overflow-wrap:anywhere}
+    #rn-cloud .rn-meta{font-size:12px;color:#bdb9aa;margin:0}#rn-cloud .rn-counts{font-size:12px;color:#d6c9a8;margin:0;overflow-wrap:anywhere}
   `;
   document.head.appendChild(style);
   const host = document.createElement('section');
@@ -44,6 +46,8 @@
     <div id="rn-auth"><input id="rn-email" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address"><input id="rn-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="rn-actions"><button id="rn-signin" type="button">Sign in</button><button id="rn-signup" type="button">Create account</button><button id="rn-reset" type="button">Reset password</button></div></div>
     <div id="rn-account" hidden><div class="rn-user" id="rn-user"></div><div class="rn-actions"><button id="rn-sync" type="button">Sync now</button><button id="rn-signout" type="button">Sign out</button></div></div>
     <p class="rn-msg" id="rn-cloud-message" role="status" aria-live="polite"></p>
+    <p class="rn-meta" id="rn-cloud-last-sync">Last successful sync: Not recorded in this browser</p>
+    <p class="rn-counts" id="rn-cloud-counts"></p>
     <p class="rn-note">First sign-in merges this browser's entries with cloud entries. Matching IDs use this browser's version. Keep your JSON backup as an additional safeguard.</p></div></details>`;
   const insert = () => {
     const bar = document.querySelector('.topbar');
@@ -54,6 +58,14 @@
   const $ = id => host.querySelector('#' + id);
   const state = text => { $('rn-cloud-state').textContent = text; };
   const message = text => { $('rn-cloud-message').textContent = text; };
+  function showLastSync() {
+    const raw = localStorage.getItem(LAST_SYNC_KEY);
+    const date = raw ? new Date(raw) : null;
+    $('rn-cloud-last-sync').textContent = date && !Number.isNaN(date.getTime())
+      ? `Last successful sync on this browser: ${date.toLocaleString()}`
+      : 'Last successful sync: Not recorded in this browser';
+  }
+  showLastSync();
   const setBusy = busy => host.querySelectorAll('button').forEach(b => b.disabled = busy);
   let currentUser = null, syncing = false, queued = false, timer = null, suppress = false;
   const originalSetItem = Storage.prototype.setItem;
@@ -94,8 +106,13 @@
       const { error: writeError } = await client.from(TABLE).upsert(records, { onConflict: 'user_id,data_type,item_id' });
       if (writeError) throw writeError;
       suppress = true;
-      try { for (const [name, value] of Object.entries(merged)) originalSetItem.call(localStorage, DATA_KEYS[name], name === 'timeFormat' ? value : JSON.stringify(value)); }
-      finally { suppress = false; }
+      try {
+        for (const [name, value] of Object.entries(merged)) originalSetItem.call(localStorage, DATA_KEYS[name], name === 'timeFormat' ? value : JSON.stringify(value));
+        originalSetItem.call(localStorage, LAST_SYNC_KEY, new Date().toISOString());
+      } finally { suppress = false; }
+      showLastSync();
+      const itemCount = Object.entries(merged).reduce((sum, [name, value]) => sum + (name === 'timeFormat' ? 0 : value.length), 0);
+      $('rn-cloud-counts').textContent = `Cloud collections checked: ${Object.keys(DATA_KEYS).length} · Saved entries merged: ${itemCount}`;
       state('Synced'); message('Cloud sync complete. Your local copy has been kept and merged. Reload any other open Nook tabs to show the latest data.');
       host.dispatchEvent(new CustomEvent('ravens-nook-cloud-synced'));
     } catch (err) {
@@ -146,5 +163,11 @@
   $('rn-sync').addEventListener('click', syncAll);
   $('rn-signout').addEventListener('click', async () => { setBusy(true); const { error } = await client.auth.signOut(); setBusy(false); if (error) return message(error.message); updateSession(null); message('Signed out. Your local data remains on this device.'); });
   client.auth.onAuthStateChange((_event, session) => { updateSession(session); });
+  // Recheck after reconnecting or returning to an open tab. This is safe to repeat: syncAll merges by ID.
+  window.addEventListener('online', () => { if (currentUser) scheduleSync(500); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && currentUser) scheduleSync(500); });
+  window.addEventListener('storage', event => {
+    if (currentUser && Object.values(DATA_KEYS).includes(event.key)) scheduleSync(700);
+  });
   refreshSession();
 })();
