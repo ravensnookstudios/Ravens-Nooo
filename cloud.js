@@ -15,7 +15,13 @@
     timeFormat: 'ravensNook.calendar.timeFormat.v1',
     writing: 'ravensNook.writing.projects.v1',
     characters: 'ravensNook.characters.v1',
-    lore: 'ravensNook.lore.v1'
+    lore: 'ravensNook.lore.v1',
+    mindMoods: 'ravensNook.mind.moods.v1',
+    mindJournals: 'ravensNook.mind.journals.v1',
+    mindShadows: 'ravensNook.mind.shadows.v1',
+    mindNotebooks: 'ravensNook.mind.notebooks.v1',
+    mindNotes: 'ravensNook.mind.notes.v1',
+    mindMoodLibrary: 'ravensNook.mind.moodLibrary.v1'
   };
   if (!window.supabase || !window.supabase.createClient) {
     console.error('Raven\'s Nook cloud: Supabase library did not load.');
