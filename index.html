@@ -29,7 +29,18 @@
         <div class="eyebrow"><span></span> YOUR PERSONAL SANCTUARY <span></span></div>
         <h1>The Raven's <em>Nook</em></h1>
         <p class="tagline">Where imagination finds its home.</p>
-        <p class="intro">A quiet corner for the stories you create, the books you treasure, and the life you're building.</p>
+        <p class="intro" id="rn-home-greeting">A quiet corner for the stories you create, the books you treasure, and the life you're building.</p>
+      </section>
+
+      <section class="home-quick-access" aria-label="Your quick access">
+        <div class="home-quick-column">
+          <div class="home-quick-heading"><span class="eyebrow small">KEPT CLOSE</span><h2>Favorites</h2></div>
+          <div id="rn-home-favorites" class="home-quick-links"><p class="home-quick-empty">Your saved pages and items will gather here.</p></div>
+        </div>
+        <div class="home-quick-column">
+          <div class="home-quick-heading"><span class="eyebrow small">PICK UP WHERE YOU LEFT OFF</span><h2>Recently opened</h2></div>
+          <div id="rn-home-recent" class="home-quick-links"><p class="home-quick-empty">Your recently visited spaces will appear here.</p></div>
+        </div>
       </section>
 
       <section class="section-heading" aria-labelledby="spaces-title">
@@ -119,5 +130,5 @@
       <span>✦</span>
     </footer>
   </div>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Raven's Nook offline support could not start.",err)));}</script><script src="nook-hub.js" defer></script></body>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Raven's Nook offline support could not start.",err)));}</script><script src="nook-hub.js" defer></script><script src="home-personal.js" defer></script></body>
 </html>

@@ -74,3 +74,51 @@ footer span { color: var(--gold); font-size: .7rem; }
 
 /* Stage 33: user-adjustable text scale */
 body{font-size:calc(1rem * var(--rn-font-scale,1));}
+
+
+/* Stage 37 — home greeting and Quick Access */
+.home-quick-access {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0 auto 52px;
+  max-width: 980px;
+}
+.home-quick-column {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--gold, #b99a65) 38%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface, #1d2a24) 78%, transparent);
+}
+.home-quick-heading { margin-bottom: 12px; }
+.home-quick-heading .eyebrow { margin: 0 0 4px; }
+.home-quick-heading h2 {
+  margin: 0;
+  color: var(--text, #eee5d2);
+  font-family: var(--heading-font, Georgia, serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+.home-quick-links { display: grid; gap: 7px; }
+.home-quick-links a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--gold, #b99a65) 18%, transparent);
+  border-radius: 10px;
+  color: var(--text, #eee5d2);
+  text-decoration: none;
+  background: color-mix(in srgb, white 3%, transparent);
+  overflow-wrap: anywhere;
+}
+.home-quick-links a:focus-visible { outline: 2px solid var(--gold, #b99a65); outline-offset: 2px; }
+.home-quick-links a:hover { border-color: var(--gold, #b99a65); }
+.home-quick-empty { margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.6; }
+.home-quick-kind { margin-left: auto; color: var(--muted); font-size: .7rem; white-space: nowrap; }
+@media (max-width: 650px) {
+  .home-quick-access { grid-template-columns: 1fr; gap: 12px; margin-bottom: 38px; }
+  .home-quick-column { padding: 16px; }
+}
