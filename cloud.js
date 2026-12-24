@@ -48,7 +48,7 @@
     <p class="rn-msg" id="rn-cloud-message" role="status" aria-live="polite"></p>
     <p class="rn-meta" id="rn-cloud-last-sync">Last successful sync: Not recorded in this browser</p>
     <p class="rn-counts" id="rn-cloud-counts"></p>
-    <p class="rn-note">First sign-in merges this browser's entries with cloud entries. Matching IDs use this browser's version. Keep your JSON backup as an additional safeguard.</p></div></details>`;
+    <p class="rn-note">Changes merge by item ID. Items with explicit updatedAt/updated_at timestamps use the newest version; older entries without timestamps use this browser's copy. Deletions are tracked and shared across browsers. Keep your JSON backup as an additional safeguard.</p></div></details>`;
   const insert = () => {
     const bar = document.querySelector('.topbar');
     if (bar && bar.parentNode) bar.insertAdjacentElement('afterend', host);
@@ -69,51 +69,131 @@
   const setBusy = busy => host.querySelectorAll('button').forEach(b => b.disabled = busy);
   let currentUser = null, syncing = false, queued = false, timer = null, suppress = false;
   const originalSetItem = Storage.prototype.setItem;
+  const TOMBSTONE_PREFIX = 'ravensNook.cloud.deleted.v1.';
+  const previousLocal = new Map();
+
+  function parseCollection(raw) {
+    try { const value = JSON.parse(raw || '[]'); return Array.isArray(value) ? value : []; }
+    catch { return []; }
+  }
+  function idsOf(items) {
+    return new Set((Array.isArray(items) ? items : []).filter(x => x && x.id != null).map(x => String(x.id)));
+  }
+  function readTombstones(name) {
+    try {
+      const value = JSON.parse(localStorage.getItem(TOMBSTONE_PREFIX + name) || '[]');
+      return Array.isArray(value) ? [...new Set(value.map(String))] : [];
+    } catch { return []; }
+  }
+  function writeTombstones(name, ids) {
+    originalSetItem.call(localStorage, TOMBSTONE_PREFIX + name, JSON.stringify([...new Set(ids.map(String))]));
+  }
+  // Track removals made by the app's existing localStorage-based delete flows.
+  Object.entries(DATA_KEYS).forEach(([name, key]) => {
+    if (name !== 'timeFormat') previousLocal.set(key, parseCollection(localStorage.getItem(key)));
+  });
   Storage.prototype.setItem = function(key, value) {
     originalSetItem.call(this, key, value);
-    if (this === localStorage && !suppress && currentUser && Object.values(DATA_KEYS).includes(String(key))) scheduleSync();
+    if (this !== localStorage || suppress || !Object.values(DATA_KEYS).includes(String(key))) return;
+    const name = Object.keys(DATA_KEYS).find(k => DATA_KEYS[k] === String(key));
+    if (name && name !== 'timeFormat') {
+      const before = idsOf(previousLocal.get(key) || []);
+      const afterItems = parseCollection(String(value));
+      const after = idsOf(afterItems);
+      const removed = [...before].filter(id => !after.has(id));
+      if (removed.length) writeTombstones(name, [...readTombstones(name), ...removed]);
+      previousLocal.set(key, afterItems);
+    }
+    if (currentUser) scheduleSync();
   };
+
   function readLocal(name) {
     const raw = localStorage.getItem(DATA_KEYS[name]);
     if (name === 'timeFormat') return raw === '24' ? '24' : '12';
-    try { const parsed = JSON.parse(raw || '[]'); return Array.isArray(parsed) ? parsed : []; }
-    catch { return []; }
+    return parseCollection(raw);
   }
-  function mergeById(local, cloud) {
-    if (!Array.isArray(local) || !Array.isArray(cloud)) return local;
+  function mergeItems(local, cloud, deletedIds) {
     const map = new Map();
-    cloud.forEach((item, i) => map.set(item && item.id != null ? String(item.id) : `cloud-${i}`, item));
-    local.forEach((item, i) => map.set(item && item.id != null ? String(item.id) : `local-${i}`, item));
-    return [...map.values()];
+    (Array.isArray(cloud) ? cloud : []).forEach((item, i) => {
+      if (item && item.id != null) map.set(String(item.id), item);
+      else map.set(`cloud-${i}`, item);
+    });
+    (Array.isArray(local) ? local : []).forEach((item, i) => {
+      if (item && item.id != null) map.set(String(item.id), item);
+      else map.set(`local-${i}`, item);
+    });
+    const deleted = new Set(deletedIds.map(String));
+    return [...map.entries()].filter(([id]) => !deleted.has(id)).map(([, item]) => item);
   }
+  function itemVersion(item) {
+    const value = item && (item.updatedAt || item.updated_at || item.modifiedAt || item.modified_at);
+    const time = value ? Date.parse(value) : NaN;
+    return Number.isFinite(time) ? time : null;
+  }
+  function mergeItemsWithVersions(local, cloud, deletedIds) {
+    const map = new Map();
+    (Array.isArray(cloud) ? cloud : []).forEach((item, i) => {
+      const id = item && item.id != null ? String(item.id) : `cloud-${i}`;
+      map.set(id, item);
+    });
+    (Array.isArray(local) ? local : []).forEach((item, i) => {
+      const id = item && item.id != null ? String(item.id) : `local-${i}`;
+      const prior = map.get(id);
+      if (!prior) map.set(id, item);
+      else {
+        const a = itemVersion(item), b = itemVersion(prior);
+        // Prefer the newest explicit item timestamp. Legacy items without timestamps
+        // retain the previous Stage 16 rule: the syncing browser's copy wins.
+        map.set(id, a !== null && b !== null && b > a ? prior : item);
+      }
+    });
+    const deleted = new Set(deletedIds.map(String));
+    return [...map.entries()].filter(([id]) => !deleted.has(id)).map(([, item]) => item);
+  }
+
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
-    syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and merging this browser safely…');
+    syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data, merging changes, and applying saved deletions…');
     try {
-      const { data: rows, error: readError } = await client.from(TABLE).select('data_type,item_id,payload').eq('user_id', currentUser.id);
+      const { data: rows, error: readError } = await client.from(TABLE).select('data_type,item_id,payload,updated_at').eq('user_id', currentUser.id);
       if (readError) throw readError;
-      const cloudMap = new Map((rows || []).map(row => [row.data_type, row.payload]));
-      const merged = {};
+      const cloudMap = new Map((rows || []).filter(row => row.item_id === 'collection').map(row => [row.data_type, row.payload]));
+      const merged = {}, mergedTombstones = {};
       for (const name of Object.keys(DATA_KEYS)) {
         const local = readLocal(name), remotePayload = cloudMap.get(name);
-        const remote = name === 'timeFormat' ? (remotePayload && remotePayload.value === '24' ? '24' : '12') : (remotePayload && Array.isArray(remotePayload.items) ? remotePayload.items : []);
-        merged[name] = name === 'timeFormat' ? (local === '24' ? '24' : remote) : mergeById(local, remote);
+        const remote = name === 'timeFormat'
+          ? (remotePayload && remotePayload.value === '24' ? '24' : '12')
+          : (remotePayload && Array.isArray(remotePayload.items) ? remotePayload.items : []);
+        if (name === 'timeFormat') {
+          merged[name] = local === '24' ? '24' : remote;
+        } else {
+          const deleted = [...new Set([...readTombstones(name), ...(remotePayload && Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds.map(String) : [])])];
+          mergedTombstones[name] = deleted;
+          merged[name] = mergeItemsWithVersions(local, remote, deleted);
+        }
       }
       const records = Object.entries(merged).map(([name, value]) => ({
         user_id: currentUser.id, data_type: name, item_id: 'collection',
-        payload: name === 'timeFormat' ? { value } : { items: value }
+        payload: name === 'timeFormat' ? { value } : { items: value, deletedIds: mergedTombstones[name] || [] }
       }));
       const { error: writeError } = await client.from(TABLE).upsert(records, { onConflict: 'user_id,data_type,item_id' });
       if (writeError) throw writeError;
       suppress = true;
       try {
-        for (const [name, value] of Object.entries(merged)) originalSetItem.call(localStorage, DATA_KEYS[name], name === 'timeFormat' ? value : JSON.stringify(value));
+        for (const [name, value] of Object.entries(merged)) {
+          originalSetItem.call(localStorage, DATA_KEYS[name], name === 'timeFormat' ? value : JSON.stringify(value));
+          if (name !== 'timeFormat') {
+            writeTombstones(name, mergedTombstones[name] || []);
+            previousLocal.set(DATA_KEYS[name], value);
+          }
+        }
         originalSetItem.call(localStorage, LAST_SYNC_KEY, new Date().toISOString());
       } finally { suppress = false; }
       showLastSync();
       const itemCount = Object.entries(merged).reduce((sum, [name, value]) => sum + (name === 'timeFormat' ? 0 : value.length), 0);
-      $('rn-cloud-counts').textContent = `Cloud collections checked: ${Object.keys(DATA_KEYS).length} · Saved entries merged: ${itemCount}`;
-      state('Synced'); message('Cloud sync complete. Your local copy has been kept and merged. Reload any other open Nook tabs to show the latest data.');
+      const deletionCount = Object.values(mergedTombstones).reduce((sum, ids) => sum + ids.length, 0);
+      $('rn-cloud-counts').textContent = `Cloud collections checked: ${Object.keys(DATA_KEYS).length} · Saved entries merged: ${itemCount} · Deletions tracked: ${deletionCount}`;
+      state('Synced'); message('Cloud sync complete. Local data was preserved and merged. Saved deletions are now carried between browsers. Reload other open Nook tabs to show the latest data.');
       host.dispatchEvent(new CustomEvent('ravens-nook-cloud-synced'));
     } catch (err) {
       console.error('Raven\'s Nook cloud sync failed:', err);
