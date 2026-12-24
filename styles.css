@@ -71,3 +71,6 @@ footer span { color: var(--gold); font-size: .7rem; }
 
 .space-link { color: inherit; text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
 .space-link:hover, .space-link:focus-visible { border-color: rgba(205,174,116,.7); transform: translateY(-2px); outline: none; }
+
+/* Stage 33: user-adjustable text scale */
+body{font-size:calc(1rem * var(--rn-font-scale,1));}

@@ -37,7 +37,10 @@
     collegeAssignments: 'ravensNook.college.assignments.v1',
     collegeReadings: 'ravensNook.college.readings.v1',
     collegeProjects: 'ravensNook.college.projects.v1',
-    collegeGrades: 'ravensNook.college.grades.v1'
+    collegeGrades: 'ravensNook.college.grades.v1',
+    favorites: 'ravensNook.favorites.v1',
+    reminders: 'ravensNook.reminders.v1',
+    recent: 'ravensNook.recent.v1'
   };
   if (!window.supabase || !window.supabase.createClient) {
     console.error('Raven\'s Nook cloud: Supabase library did not load.');

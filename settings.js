@@ -34,4 +34,9 @@ try{const saved=JSON.parse(localStorage.getItem(THEME_KEY)||'null');const active
 async function syncInfo(){const last=localStorage.getItem('ravensNook.cloud.lastSuccessfulSync.v1');let signed=false;try{if(window.ravensNookSupabase){const {data}=await window.ravensNookSupabase.auth.getSession();signed=!!data.session}}catch{}$('s-sync-state').textContent=signed?'Signed in to cloud sync':'No active cloud session detected';$('s-sync-detail').textContent=last?`Last successful sync: ${new Date(last).toLocaleString()}.`:'No successful sync timestamp is recorded on this device.';$('s-sync-dot').style.background=signed?'#83b88b':'#c5a15e'}
 $('s-layout-reset').onclick=()=>{if(!confirm('Restore the original order for all Raven’s Nook sections? Your saved books, notes, and other content will not be changed.'))return;localStorage.removeItem('ravensNook.layout.order.v1');$('s-layout-status').textContent='Original section order restored. Reload the affected pages to see the change.'};
 setTimeout(syncInfo,900);
+
+const sizeControl=$('s-font-size'),sizeLabel=$('s-font-size-value'),greetingControl=$('s-greeting');
+function applyPersonalTouches(){const n=Number(localStorage.getItem('ravensNook.settings.fontSize.v1')||100);document.documentElement.style.setProperty('--rn-font-scale',`${n/100}`);if(sizeControl){sizeControl.value=String(n);sizeLabel.textContent=`${n}%`}if(greetingControl)greetingControl.value=localStorage.getItem('ravensNook.settings.greeting.v1')||''}
+if(sizeControl){applyPersonalTouches();sizeControl.addEventListener('input',()=>{const n=Number(sizeControl.value);localStorage.setItem('ravensNook.settings.fontSize.v1',String(n));document.documentElement.style.setProperty('--rn-font-scale',`${n/100}`);sizeLabel.textContent=`${n}%`})}
+if(greetingControl){greetingControl.addEventListener('change',()=>localStorage.setItem('ravensNook.settings.greeting.v1',greetingControl.value.trim()))}
 })();
