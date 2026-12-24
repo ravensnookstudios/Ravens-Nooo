@@ -1,0 +1,1 @@
+Stage 29 layout correction: restores a dedicated responsive College Planner stylesheet with mobile-first heading sizes, card spacing, stacked dashboard panels, compact stats, and readable form controls. The selected site font is respected through CSS variables, but section headings are constrained to mobile-friendly sizes. Service worker cache incremented to v6.
