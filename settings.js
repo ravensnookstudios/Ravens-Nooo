@@ -71,4 +71,60 @@ const HEALTH_KEYS={
 };
 function refreshHealth(){const list=$('s-health-list');if(!list)return;let total=0,empty=0,invalid=0;const rows=Object.entries(HEALTH_KEYS).map(([label,key])=>{const raw=localStorage.getItem(key);let count=0,status='Not created yet';if(raw!==null){try{const v=JSON.parse(raw);if(Array.isArray(v)){count=v.length;status=count?'Present':'Empty';total+=count;if(!count)empty++}else{status='Present';count=1;total++}}catch{status='Needs review';invalid++}}return `<p><strong>${label}</strong> <span>${status}${raw!==null&&status!=='Needs review'?' · '+count+' item(s)':''}</span></p>`});$('s-health-state').textContent=invalid?'Some local records need review':`${Object.keys(HEALTH_KEYS).length} collections checked`; $('s-health-detail').textContent=`${total} locally stored items · ${empty} empty collections · ${invalid} invalid JSON records`; $('s-health-dot').style.background=invalid?'#c56b63':'#83b88b';list.innerHTML=rows.join('');}
 $('s-health-refresh')?.addEventListener('click',refreshHealth);refreshHealth();
+
+// Storage diagnostics and conservative Favorites deduplication.
+const FAVORITES_KEY='ravensNook.favorites.v1';
+let favoritesRepairBackupReady=false;
+function favoriteIdentity(item){
+  if(!item||typeof item!=='object')return 'raw:'+JSON.stringify(item);
+  if(item.key!=null&&String(item.key))return 'item:'+String(item.key);
+  if(item.item&&item.url&&item.itemId!=null)return `item:${item.url}:${item.itemId}`;
+  if(!item.item&&item.url)return 'page:'+String(item.url);
+  return 'raw:'+JSON.stringify(item);
+}
+function dedupeFavoriteList(list){
+  const seen=new Set(),out=[];let removed=0;
+  for(const item of list){const id=favoriteIdentity(item);if(seen.has(id)){removed++;continue;}seen.add(id);out.push(item);}
+  return {items:out,removed};
+}
+function storageSnapshot(){
+  let bytes=0,keys=0;const perKey=[];
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key)continue;const value=localStorage.getItem(key)||'';const size=(key.length+value.length)*2;bytes+=size;keys++;if(key.startsWith(PREFIX))perKey.push({key,bytes:size});}
+  const raw=localStorage.getItem(FAVORITES_KEY);let favorites=[],invalid=false;
+  if(raw!==null){try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))favorites=parsed;else invalid=true;}catch{invalid=true;}}
+  const deduped=dedupeFavoriteList(favorites);
+  return {bytes,keys,perKey,favorites:favorites.length,unique:deduped.items.length,duplicates:deduped.removed,favoriteBytes:raw===null?0:(FAVORITES_KEY.length+raw.length)*2,invalid,cleaned:deduped.items};
+}
+function formatBytes(n){if(n<1024)return `${n} B`;if(n<1048576)return `${(n/1024).toFixed(1)} KB`;return `${(n/1048576).toFixed(2)} MB`;}
+function refreshStorageReport(){
+  const x=storageSnapshot();$('s-storage-state').textContent=x.invalid?'Favorites needs review':x.duplicates?`${x.duplicates.toLocaleString()} duplicate favorite(s) found`:'Storage check complete';
+  $('s-storage-detail').textContent=`${formatBytes(x.bytes)} estimated localStorage data across ${x.keys} keys.`;
+  $('s-storage-report').innerHTML=`<p><strong>Favorites:</strong> ${x.favorites.toLocaleString()} stored · ${x.unique.toLocaleString()} unique · ${x.duplicates.toLocaleString()} exact duplicates</p><p><strong>Favorites size:</strong> ${formatBytes(x.favoriteBytes)}</p><p><strong>All localStorage data:</strong> ${formatBytes(x.bytes)} (approximate; browser quota is not exposed consistently)</p>${x.invalid?'<p>Favorites is not a valid JSON array. Automatic repair is disabled to protect the data.</p>':''}`;
+  $('s-storage-dot').style.background=x.invalid?'#c56b63':x.duplicates?'#c5a15e':'#83b88b';
+  $('s-favorites-repair').disabled=x.invalid||x.duplicates===0||!favoritesRepairBackupReady;
+  $('s-favorites-backup').disabled=x.invalid||x.duplicates===0;
+  return x;
+}
+$('s-storage-check')?.addEventListener('click',()=>{favoritesRepairBackupReady=false;refreshStorageReport();$('s-favorites-status').textContent='';});
+$('s-favorites-backup')?.addEventListener('click',()=>{
+  const x=storageSnapshot();if(x.invalid||!x.duplicates){refreshStorageReport();return;}
+  const backup=allData();safeDownload(JSON.stringify(backup,null,2),`ravens-nook-before-favorites-repair-${new Date().toISOString().slice(0,10)}.json`);
+  favoritesRepairBackupReady=true;$('s-favorites-repair').disabled=false;
+  $('s-favorites-status').textContent='Safety backup download requested. Save that file somewhere safe before continuing; then choose Repair duplicate favorites.';
+});
+$('s-favorites-repair')?.addEventListener('click',()=>{
+  const x=storageSnapshot();if(!favoritesRepairBackupReady||x.invalid||!x.duplicates){refreshStorageReport();return;}
+  if(!confirm(`Repair Favorites? This will keep ${x.unique} unique favorite(s) and remove ${x.duplicates} exact duplicate entr${x.duplicates===1?'y':'ies'}. A full safety backup was requested first. No other collection will be changed.`))return;
+  try{
+    // One atomic localStorage write: if quota is still insufficient, original data remains intact.
+    localStorage.setItem(FAVORITES_KEY,JSON.stringify(x.cleaned));
+    favoritesRepairBackupReady=false;
+    $('s-favorites-status').textContent=`Repair complete. Kept ${x.unique} unique favorites and removed ${x.duplicates} duplicates.`;
+    refreshStorageReport();
+  }catch(err){
+    $('s-favorites-status').textContent=`Repair could not be saved: ${err.message||'browser storage error'}. Your original Favorites value was not deliberately cleared. Keep the safety backup and do not clear site data.`;
+    $('s-storage-dot').style.background='#c56b63';
+  }
+});
+refreshStorageReport();
 })();

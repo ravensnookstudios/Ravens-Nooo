@@ -182,19 +182,6 @@
     const time = value ? Date.parse(value) : NaN;
     return Number.isFinite(time) ? time : null;
   }
-  function mergeFavorites(local, cloud) {
-    const map = new Map();
-    // Page favorites use URL identity; item favorites use their stable item key.
-    // Keep the local version when duplicate copies exist, but retain distinct favorites.
-    for (const item of [...(Array.isArray(cloud) ? cloud : []), ...(Array.isArray(local) ? local : [])]) {
-      if (!item || typeof item !== 'object') continue;
-      const identity = item.item && item.key ? `item:${String(item.key)}` :
-        (!item.item && item.url ? `page:${String(item.url)}` : null);
-      if (identity) map.set(identity, item);
-      else map.set(`unkeyed:${map.size}`, item);
-    }
-    return [...map.values()];
-  }
   function mergeItemsWithVersions(local, cloud, deletedIds) {
     const map = new Map();
     (Array.isArray(cloud) ? cloud : []).forEach((item, i) => {
@@ -216,6 +203,20 @@
     return [...map.entries()].filter(([id]) => !deleted.has(id)).map(([, item]) => item);
   }
 
+  function dedupeFavorites(items) {
+    const seen = new Set(), result = [];
+    for (const item of (Array.isArray(items) ? items : [])) {
+      let identity;
+      if (item && item.key != null && String(item.key)) identity = `item:${String(item.key)}`;
+      else if (item && item.item && item.url && item.itemId != null) identity = `item:${item.url}:${item.itemId}`;
+      else if (item && !item.item && item.url) identity = `page:${item.url}`;
+      else identity = `raw:${JSON.stringify(item)}`;
+      if (seen.has(identity)) continue;
+      seen.add(identity); result.push(item);
+    }
+    return result;
+  }
+
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
     syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and syncing only collections that have changed…');
@@ -234,9 +235,7 @@
         } else {
           const deleted = [...new Set([...readTombstones(name), ...(remotePayload && Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds.map(String) : [])])];
           mergedTombstones[name] = deleted;
-          merged[name] = name === 'favorites'
-            ? mergeFavorites(local, remote)
-            : mergeItemsWithVersions(local, remote, deleted);
+          merged[name] = name === 'favorites' ? dedupeFavorites(mergeItemsWithVersions(local, remote, deleted)) : mergeItemsWithVersions(local, remote, deleted);
         }
         const nextPayload = name === 'timeFormat'
           ? { value: merged[name] }
