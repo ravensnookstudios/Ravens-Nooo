@@ -31,7 +31,13 @@
     householdMeals: 'ravensNook.household.meals.v1',
     householdPrep: 'ravensNook.household.prep.v1',
     witchEntries: 'ravensNook.witch.entries.v1',
-    witchPractice: 'ravensNook.witch.practice.v1'
+    witchPractice: 'ravensNook.witch.practice.v1',
+    collegeTerms: 'ravensNook.college.terms.v1',
+    collegeCourses: 'ravensNook.college.courses.v1',
+    collegeAssignments: 'ravensNook.college.assignments.v1',
+    collegeReadings: 'ravensNook.college.readings.v1',
+    collegeProjects: 'ravensNook.college.projects.v1',
+    collegeGrades: 'ravensNook.college.grades.v1'
   };
   if (!window.supabase || !window.supabase.createClient) {
     console.error('Raven\'s Nook cloud: Supabase library did not load.');
