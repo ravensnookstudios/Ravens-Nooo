@@ -83,6 +83,16 @@
         <div id="task-list" class="task-list"><p class="empty-state">Your task list is waiting for its first little note. ✧</p></div>
       </section>
 
+      <section class="habit-panel" aria-labelledby="habit-title">
+        <div class="habit-topline">
+          <div><p class="eyebrow small">GROW AT YOUR OWN PACE</p><h2 id="habit-title">Habit Garden</h2></div>
+          <button class="gold-button" id="add-habit-button" type="button">＋ Add habit</button>
+        </div>
+        <p class="habit-intro">Small things, tended gently. Every little check-in counts.</p>
+        <div class="habit-overview" id="habit-overview">Your garden is ready for its first seed. ✧</div>
+        <div class="habit-list" id="habit-list"><p class="empty-state">Plant a habit to begin your garden. ✧</p></div>
+      </section>
+
       <section class="important-panel" aria-labelledby="important-title">
         <div class="important-topline">
           <div><p class="eyebrow small">MARK THE MOMENTS</p><h2 id="important-title">Important Dates</h2></div>
@@ -160,6 +170,28 @@
         <span class="action-spacer"></span>
         <button class="subtle-button" id="cancel-task-dialog" type="button">Cancel</button>
         <button class="gold-button" type="submit">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="event-dialog habit-dialog" id="habit-dialog">
+    <form id="habit-form" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow small">PLANT A LITTLE ROUTINE</p><h2 id="habit-dialog-title">Add a habit</h2></div>
+        <button class="close-button" id="close-habit-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="habit-id">
+      <label>Habit name<input id="habit-name" type="text" maxlength="80" placeholder="What would you like to tend?" required></label>
+      <label>Garden category
+        <select id="habit-category"><option>Wellbeing</option><option>Home</option><option>Reading</option><option>Writing</option><option>Creativity</option><option>Learning</option><option>Other</option></select>
+      </label>
+      <label>Gentle intention <span class="optional-note">(optional)</span><input id="habit-intention" type="text" maxlength="140" placeholder="A small note to encourage you…"></label>
+      <p class="form-error" id="habit-form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="delete-button" id="delete-habit" type="button" hidden>Remove</button>
+        <span class="action-spacer"></span>
+        <button class="subtle-button" id="cancel-habit-dialog" type="button">Cancel</button>
+        <button class="gold-button" type="submit">Save habit</button>
       </div>
     </form>
   </dialog>

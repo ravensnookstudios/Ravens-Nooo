@@ -3,6 +3,7 @@
   const STORAGE_KEY = "ravensNook.calendar.events.v1";
   const TASK_STORAGE_KEY = "ravensNook.calendar.tasks.v1";
   const IMPORTANT_STORAGE_KEY = "ravensNook.calendar.importantDates.v1";
+  const HABIT_STORAGE_KEY = "ravensNook.calendar.habits.v1";
   const grid = document.getElementById("calendar-grid");
   const monthLabel = document.getElementById("month-label");
   const agendaDate = document.getElementById("agenda-date");
@@ -32,6 +33,7 @@
   let events = loadArray(STORAGE_KEY);
   let tasks = loadArray(TASK_STORAGE_KEY);
   let importantDates = loadArray(IMPORTANT_STORAGE_KEY);
+  let habits = loadArray(HABIT_STORAGE_KEY);
   let importantFilter = "all";
   const TIME_FORMAT_KEY = "ravensNook.calendar.timeFormat.v1";
   let timeFormat = localStorage.getItem(TIME_FORMAT_KEY) === "24" ? "24" : "12";
@@ -274,7 +276,82 @@
     document.getElementById("important-dialog").showModal();
     document.getElementById("important-name").focus();
   }
-  function render() { renderCalendar(); renderAgenda(); renderTasks(); renderImportantDates(); }
+  function saveHabits() {
+    localStorage.setItem(HABIT_STORAGE_KEY, JSON.stringify(habits));
+  }
+  function habitStreak(habit) {
+    const checks = new Set(Array.isArray(habit.checkins) ? habit.checkins : []);
+    let cursor = new Date(today);
+    if (!checks.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    let streak = 0;
+    while (checks.has(dateKey(cursor)) && streak < 3660) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+  function renderHabits() {
+    const list = document.getElementById("habit-list");
+    const overview = document.getElementById("habit-overview");
+    const todayKey = dateKey(today);
+    const completed = habits.filter(habit => Array.isArray(habit.checkins) && habit.checkins.includes(todayKey)).length;
+    overview.textContent = habits.length
+      ? `${completed} of ${habits.length} tended today · ${habits.length} ${habits.length === 1 ? "habit" : "habits"} growing`
+      : "Your garden is ready for its first seed. ✧";
+    if (!habits.length) {
+      list.innerHTML = '<p class="empty-state">Plant a habit to begin your garden. ✧</p>';
+      return;
+    }
+    const week = [];
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - offset);
+      week.push({ key: dateKey(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }) });
+    }
+    list.innerHTML = habits.map(habit => {
+      const checks = Array.isArray(habit.checkins) ? habit.checkins : [];
+      const done = checks.includes(todayKey);
+      const streak = habitStreak(habit);
+      const weekDots = week.map(day => `<span class="habit-day ${checks.includes(day.key) ? "done" : ""}" title="${day.key}">${escapeHtml(day.label)}</span>`).join("");
+      return `<article class="habit-card ${done ? "done-today" : ""}">
+        <input class="habit-check" type="checkbox" data-habit-check="${escapeHtml(habit.id)}" aria-label="Mark ${escapeHtml(habit.name)} complete for today" ${done ? "checked" : ""}>
+        <div class="habit-main">
+          <div class="habit-name">${escapeHtml(habit.name)}</div>
+          <div class="habit-meta">${escapeHtml(habit.category)} · ${streak} day ${streak === 1 ? "streak" : "streak"}</div>
+          <div class="habit-week" aria-label="Last seven days">${weekDots}</div>
+          ${habit.intention ? `<div class="habit-intention">${escapeHtml(habit.intention)}</div>` : ""}
+        </div>
+        <div class="habit-actions"><button class="habit-action" type="button" data-edit-habit="${escapeHtml(habit.id)}">Edit</button></div>
+      </article>`;
+    }).join("");
+    list.querySelectorAll("[data-habit-check]").forEach(input => input.addEventListener("change", () => {
+      const habit = habits.find(item => item.id === input.dataset.habitCheck);
+      if (!habit) return;
+      if (!Array.isArray(habit.checkins)) habit.checkins = [];
+      if (input.checked && !habit.checkins.includes(todayKey)) habit.checkins.push(todayKey);
+      if (!input.checked) habit.checkins = habit.checkins.filter(key => key !== todayKey);
+      saveHabits();
+      renderHabits();
+    }));
+    list.querySelectorAll("[data-edit-habit]").forEach(button => button.addEventListener("click", () => {
+      const habit = habits.find(item => item.id === button.dataset.editHabit);
+      if (habit) openHabitDialog(habit);
+    }));
+  }
+  function openHabitDialog(habit = null) {
+    const habitForm = document.getElementById("habit-form");
+    habitForm.reset();
+    document.getElementById("habit-form-error").textContent = "";
+    document.getElementById("habit-id").value = habit ? habit.id : "";
+    document.getElementById("habit-name").value = habit ? habit.name : "";
+    document.getElementById("habit-category").value = habit ? habit.category : "Wellbeing";
+    document.getElementById("habit-intention").value = habit ? (habit.intention || "") : "";
+    document.getElementById("habit-dialog-title").textContent = habit ? "Tend this habit" : "Add a habit";
+    document.getElementById("delete-habit").hidden = !habit;
+    document.getElementById("habit-dialog").showModal();
+    document.getElementById("habit-name").focus();
+  }
+  function render() { renderCalendar(); renderAgenda(); renderTasks(); renderImportantDates(); renderHabits(); }
   function openDialog(event = null) {
     form.reset(); document.getElementById("form-error").textContent = "";
     fields.id.value = event ? event.id : ""; fields.title.value = event ? event.title : "";
@@ -374,6 +451,33 @@
     });
     renderTasks();
   }));
+  document.getElementById("add-habit-button").addEventListener("click", () => openHabitDialog());
+  document.getElementById("close-habit-dialog").addEventListener("click", () => document.getElementById("habit-dialog").close());
+  document.getElementById("cancel-habit-dialog").addEventListener("click", () => document.getElementById("habit-dialog").close());
+  document.getElementById("delete-habit").addEventListener("click", () => {
+    const id = document.getElementById("habit-id").value;
+    habits = habits.filter(habit => habit.id !== id);
+    saveHabits(); document.getElementById("habit-dialog").close(); renderHabits();
+  });
+  document.getElementById("habit-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = document.getElementById("habit-name").value.trim();
+    if (!name) {
+      document.getElementById("habit-form-error").textContent = "Please give your habit a name.";
+      return;
+    }
+    const id = document.getElementById("habit-id").value || makeId("habit");
+    const old = habits.find(item => item.id === id);
+    const record = {
+      id, name,
+      category: document.getElementById("habit-category").value,
+      intention: document.getElementById("habit-intention").value.trim(),
+      checkins: old && Array.isArray(old.checkins) ? old.checkins : []
+    };
+    const index = habits.findIndex(item => item.id === id);
+    if (index >= 0) habits[index] = record; else habits.push(record);
+    saveHabits(); document.getElementById("habit-dialog").close(); renderHabits();
+  });
   document.getElementById("add-important-button").addEventListener("click", () => openImportantDialog());
   document.getElementById("close-important-dialog").addEventListener("click", () => document.getElementById("important-dialog").close());
   document.getElementById("cancel-important-dialog").addEventListener("click", () => document.getElementById("important-dialog").close());

@@ -179,3 +179,30 @@
   .important-item { flex-wrap: wrap; }
   .important-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* Stage seven: Habit Garden */
+.habit-panel { margin-top: 18px; padding: 22px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.habit-topline { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.habit-topline h2 { margin-top: 5px; font-size: clamp(1.9rem, 5vw, 2.4rem); }
+.habit-intro { margin: 10px 0 0; color: #aeb3a6; font-size: .78rem; line-height: 1.6; }
+.habit-overview { margin: 15px 0 12px; color: #cbb991; font-size: .72rem; }
+.habit-list { display: grid; gap: 9px; }
+.habit-card { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid rgba(185,154,101,.17); border-radius: 3px; background: rgba(12,20,15,.22); }
+.habit-check { flex: 0 0 27px; width: 27px; height: 27px; accent-color: #b99a65; cursor: pointer; }
+.habit-main { flex: 1; min-width: 0; }
+.habit-name { color: #eee5d2; font: 600 1.25rem/1.2 "Cormorant Garamond", Georgia, serif; overflow-wrap: anywhere; }
+.habit-card.done-today .habit-name { color: #cbb991; }
+.habit-meta { margin-top: 5px; color: #aeb3a6; font-size: .65rem; line-height: 1.5; }
+.habit-intention { margin-top: 4px; color: #a6aa9e; font-size: .68rem; font-style: italic; }
+.habit-actions { display: flex; gap: 6px; }
+.habit-action { padding: 6px 9px; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: #d6c39e; font: .66rem "DM Sans", sans-serif; cursor: pointer; }
+.habit-week { display: flex; gap: 4px; margin-top: 8px; }
+.habit-day { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid rgba(185,154,101,.2); border-radius: 50%; color: #858b7e; font-size: .52rem; }
+.habit-day.done { border-color: #b99a65; background: rgba(185,154,101,.2); color: #e8d2a5; }
+.habit-card.done-today { border-color: rgba(185,154,101,.45); background: rgba(185,154,101,.07); }
+@media (max-width: 650px) {
+  .habit-panel { padding: 14px; }
+  .habit-topline { align-items: flex-start; flex-direction: column; }
+  .habit-card { flex-wrap: wrap; }
+  .habit-actions { width: 100%; justify-content: flex-end; }
+}
