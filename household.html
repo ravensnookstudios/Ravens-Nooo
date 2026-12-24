@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17231d">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#17231d">
 <title>Home & Household | The Raven's Nook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -46,4 +47,4 @@
 <div class="hh-card"><h3>Recipe library</h3><div id="recipe-list" class="recipe-grid"></div></div>
 <div class="hh-card"><h3>Meal prep</h3><p class="hh-muted">Track make-ahead meals, storage, and readiness.</p><div id="prep-list" class="hh-list"></div></div>
 </section>
-</main><footer><span>✦</span><p>Made for curious minds and wandering imaginations.</p><span>✦</span></footer></div></body></html>
+</main><footer><span>✦</span><p>Made for curious minds and wandering imaginations.</p><span>✦</span></footer></div><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Raven's Nook offline support could not start.",err)));}</script></body></html>
