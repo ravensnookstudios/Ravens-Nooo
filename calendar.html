@@ -66,10 +66,19 @@
           <button class="gold-button" id="add-task-button" type="button">＋ Add task</button>
         </div>
         <div class="task-summary" id="task-summary" aria-live="polite">No tasks yet</div>
-        <div class="task-filters" role="group" aria-label="Filter tasks">
-          <button type="button" class="task-filter active" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="task-filter" data-filter="open" aria-pressed="false">To do</button>
-          <button type="button" class="task-filter" data-filter="completed" aria-pressed="false">Completed</button>
+        <div class="task-controls">
+          <div class="task-filters" role="group" aria-label="Filter tasks">
+            <button type="button" class="task-filter active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="task-filter" data-filter="open" aria-pressed="false">To do</button>
+            <button type="button" class="task-filter" data-filter="completed" aria-pressed="false">Completed</button>
+            <button type="button" class="task-filter" data-filter="overdue" aria-pressed="false">Overdue</button>
+            <button type="button" class="task-filter" data-filter="upcoming" aria-pressed="false">Upcoming</button>
+          </div>
+          <label class="task-sort-control">Sort
+            <select id="task-sort" aria-label="Sort tasks">
+              <option value="due">Due date</option><option value="priority">Priority</option><option value="created">Date added</option>
+            </select>
+          </label>
         </div>
         <div id="task-list" class="task-list"><p class="empty-state">Your task list is waiting for its first little note. ✧</p></div>
       </section>

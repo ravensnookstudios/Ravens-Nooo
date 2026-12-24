@@ -33,6 +33,7 @@
   const TIME_FORMAT_KEY = "ravensNook.calendar.timeFormat.v1";
   let timeFormat = localStorage.getItem(TIME_FORMAT_KEY) === "24" ? "24" : "12";
   let taskFilter = "all";
+  let taskSort = "due";
   timeFormatSelect.value = timeFormat;
 
   function dateKey(date) {
@@ -120,11 +121,30 @@
     const summary = document.getElementById("task-summary");
     const openCount = tasks.filter(task => !task.completed).length;
     const completedCount = tasks.length - openCount;
-    summary.textContent = `${openCount} to do · ${completedCount} completed · ${tasks.length} total`;
-    const visible = tasks.filter(task => taskFilter === "all" || (taskFilter === "open" ? !task.completed : task.completed))
-      .sort((a, b) => Number(a.completed) - Number(b.completed) || (a.dueDate || "9999-99-99").localeCompare(b.dueDate || "9999-99-99") || a.title.localeCompare(b.title));
+    const overdueCount = tasks.filter(task => !task.completed && task.dueDate && task.dueDate < dateKey(today)).length;
+    const upcomingCount = tasks.filter(task => !task.completed && task.dueDate && task.dueDate >= dateKey(today)).length;
+    summary.textContent = `${openCount} to do · ${completedCount} completed · ${overdueCount} overdue · ${upcomingCount} upcoming`;
+    let visible = tasks.filter(task => {
+      if (taskFilter === "open") return !task.completed;
+      if (taskFilter === "completed") return task.completed;
+      if (taskFilter === "overdue") return !task.completed && task.dueDate && task.dueDate < dateKey(today);
+      if (taskFilter === "upcoming") return !task.completed && task.dueDate && task.dueDate >= dateKey(today);
+      return true;
+    });
+    const priorityRank = { Urgent: 0, High: 1, Normal: 2, Low: 3 };
+    visible.sort((a, b) => {
+      if (taskSort === "priority") return (priorityRank[a.priority] ?? 2) - (priorityRank[b.priority] ?? 2) || (a.dueDate || "9999-99-99").localeCompare(b.dueDate || "9999-99-99");
+      if (taskSort === "created") return (b.createdAt || 0) - (a.createdAt || 0);
+      return Number(a.completed) - Number(b.completed) || (a.dueDate || "9999-99-99").localeCompare(b.dueDate || "9999-99-99") || a.title.localeCompare(b.title);
+    });
     if (!visible.length) {
-      list.innerHTML = `<p class="empty-state">${taskFilter === "completed" ? "No completed tasks just yet." : taskFilter === "open" ? "You're all caught up. Lovely work. ✧" : "Your task list is waiting for its first little note. ✧"}</p>`;
+      const messages = {
+        completed: "No completed tasks just yet.",
+        open: "You're all caught up. Lovely work. ✧",
+        overdue: "No overdue tasks. That's a lovely sight. ✧",
+        upcoming: "No upcoming tasks with due dates."
+      };
+      list.innerHTML = `<p class="empty-state">${messages[taskFilter] || "Your task list is waiting for its first little note. ✧"}</p>`;
       return;
     }
     list.innerHTML = visible.map(task => {
@@ -132,16 +152,34 @@
       const dueText = task.dueDate ? `Due ${parseDate(task.dueDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}` : "No due date";
       const repeatText = task.repeat === "custom" ? `Every ${task.interval} days` : task.repeat && task.repeat !== "none" ? task.repeat[0].toUpperCase() + task.repeat.slice(1) : "";
       const meta = [dueText, task.category, repeatText].filter(Boolean).map(escapeHtml).join(" · ");
-      return `<article class="task-item ${task.completed ? "completed" : ""} ${overdue ? "task-due-dot overdue" : ""}">
+      return `<article class="task-item ${task.completed ? "completed" : ""} ${overdue ? "overdue task-due-dot" : ""}">
         <input class="task-check" type="checkbox" data-complete-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} ${task.completed ? "to do" : "completed"}" ${task.completed ? "checked" : ""}>
         <div class="task-main"><div class="task-title-line"><span class="task-title">${escapeHtml(task.title)}</span><span class="priority-tag ${escapeHtml(task.priority.toLowerCase())}">${escapeHtml(task.priority)}</span></div>
-          <div class="task-meta">${meta}${overdue ? ' · <span class="overdue">Overdue</span>' : ""}</div>${task.notes ? `<div class="task-notes">${escapeHtml(task.notes)}</div>` : ""}</div>
+          <div class="task-meta"><span class="task-due-label ${overdue ? "overdue" : ""}">${meta}</span>${overdue ? ' · <span class="overdue">Overdue</span>' : ""}</div>${task.notes ? `<div class="task-notes">${escapeHtml(task.notes)}</div>` : ""}</div>
         <div class="task-actions"><button class="task-action" type="button" data-edit-task="${escapeHtml(task.id)}">Edit</button></div>
       </article>`;
     }).join("");
     list.querySelectorAll("[data-complete-task]").forEach(input => input.addEventListener("change", () => {
       const task = tasks.find(item => item.id === input.dataset.completeTask);
-      if (task) { task.completed = input.checked; saveTasks(); renderTasks(); renderCalendar(); renderAgenda(); }
+      if (!task) return;
+      if (input.checked && task.repeat && task.repeat !== "none" && task.dueDate) {
+        const nextDate = parseDate(task.dueDate);
+        if (task.repeat === "daily") nextDate.setDate(nextDate.getDate() + 1);
+        else if (task.repeat === "weekly") nextDate.setDate(nextDate.getDate() + 7);
+        else if (task.repeat === "monthly") nextDate.setMonth(nextDate.getMonth() + 1);
+        else if (task.repeat === "custom") nextDate.setDate(nextDate.getDate() + Math.max(1, Number(task.interval) || 1));
+        const nextTask = {
+          ...task,
+          id: (crypto.randomUUID ? crypto.randomUUID() : `task-${Date.now()}`),
+          dueDate: dateKey(nextDate),
+          completed: false,
+          createdAt: Date.now(),
+          notes: task.notes
+        };
+        tasks.push(nextTask);
+      }
+      task.completed = input.checked;
+      saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
     }));
     list.querySelectorAll("[data-edit-task]").forEach(button => button.addEventListener("click", () => {
       const task = tasks.find(item => item.id === button.dataset.editTask); if (task) openTaskDialog(task);
@@ -225,7 +263,8 @@
     const record = {
       id, title, dueDate: taskFields.dueDate.value, priority: taskFields.priority.value,
       category: taskFields.category.value, repeat, interval, notes: taskFields.notes.value.trim(),
-      completed: old ? Boolean(old.completed) : false
+      completed: old ? Boolean(old.completed) : false,
+      createdAt: old ? (old.createdAt || Date.now()) : Date.now()
     };
     const index = tasks.findIndex(item => item.id === id);
     if (index >= 0) tasks[index] = record; else tasks.push(record);
@@ -234,6 +273,10 @@
       const date = parseDate(selectedDate); visibleMonth = new Date(date.getFullYear(), date.getMonth(), 1);
     }
     saveTasks(); taskDialog.close(); render();
+  });
+  document.getElementById("task-sort").addEventListener("change", event => {
+    taskSort = event.target.value;
+    renderTasks();
   });
   document.querySelectorAll(".task-filter").forEach(button => button.addEventListener("click", () => {
     taskFilter = button.dataset.filter;

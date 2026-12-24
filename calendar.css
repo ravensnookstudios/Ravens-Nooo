@@ -133,3 +133,18 @@
   .task-item { flex-wrap: wrap; }
   .task-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* Stage four: task views, sorting and recurring completion */
+.task-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid rgba(185,154,101,.16); }
+.task-controls .task-filters { padding-bottom: 0; border: 0; }
+.task-sort-control { display: inline-flex; align-items: center; gap: 7px; color: #cbb991; font-size: .68rem; white-space: nowrap; }
+.task-sort-control select { padding: 8px; border: 1px solid var(--line); border-radius: 3px; background: #111b15; color: var(--parchment); font: .68rem "DM Sans", sans-serif; }
+.task-item.overdue { border-color: rgba(183,123,123,.4); background: rgba(100,45,45,.12); }
+.task-due-label { color: #bcb39e; }
+.task-due-label.overdue { color: #e2a6a6; font-weight: 600; }
+@media (max-width: 650px) {
+  .task-controls { align-items: flex-start; flex-direction: column; }
+  .task-controls .task-filters { gap: 6px; }
+  .task-filter { padding: 7px 9px; }
+  .task-sort-control { width: 100%; justify-content: flex-start; }
+}
