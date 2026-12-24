@@ -84,7 +84,7 @@
     <p class="rn-msg" id="rn-cloud-message" role="status" aria-live="polite"></p>
     <p class="rn-meta" id="rn-cloud-last-sync">Last successful sync: Not recorded in this browser</p>
     <p class="rn-counts" id="rn-cloud-counts"></p>
-    <p class="rn-note">Changes merge by item ID. Items with explicit updatedAt/updated_at timestamps use the newest version; older entries without timestamps use this browser's copy. Deletions are tracked and shared across browsers. Keep your JSON backup as an additional safeguard.</p></div></details>`;
+    <p class="rn-note">Changes merge by item ID. Only changed collections are written back to reduce unnecessary storage usage. Items with explicit updatedAt/updated_at timestamps use the newest version; older entries without timestamps use this browser's copy. Deletions are tracked and shared across browsers. Keep your JSON backup as an additional safeguard.</p></div></details>`;
   const insert = () => {
     const bar = document.querySelector('.topbar');
     if (bar && bar.parentNode) bar.insertAdjacentElement('afterend', host);
@@ -204,12 +204,12 @@
 
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
-    syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data, merging changes, and applying saved deletions…');
+    syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and syncing only collections that have changed…');
     try {
       const { data: rows, error: readError } = await client.from(TABLE).select('data_type,item_id,payload,updated_at').eq('user_id', currentUser.id);
       if (readError) throw readError;
       const cloudMap = new Map((rows || []).filter(row => row.item_id === 'collection').map(row => [row.data_type, row.payload]));
-      const merged = {}, mergedTombstones = {};
+      const merged = {}, mergedTombstones = {}, changedRecords = [];
       for (const name of Object.keys(DATA_KEYS)) {
         const local = readLocal(name), remotePayload = cloudMap.get(name);
         const remote = name === 'timeFormat'
@@ -222,48 +222,50 @@
           mergedTombstones[name] = deleted;
           merged[name] = mergeItemsWithVersions(local, remote, deleted);
         }
+        const nextPayload = name === 'timeFormat'
+          ? { value: merged[name] }
+          : { items: merged[name], deletedIds: mergedTombstones[name] || [] };
+        if (JSON.stringify(remotePayload ?? null) !== JSON.stringify(nextPayload)) {
+          changedRecords.push({ user_id: currentUser.id, data_type: name, item_id: 'collection', payload: nextPayload });
+        }
       }
-      const records = Object.entries(merged).map(([name, value]) => ({
-        user_id: currentUser.id, data_type: name, item_id: 'collection',
-        payload: name === 'timeFormat' ? { value } : { items: value, deletedIds: mergedTombstones[name] || [] }
-      }));
-      const { error: writeError } = await client.from(TABLE).upsert(records, { onConflict: 'user_id,data_type,item_id' });
-      if (writeError) throw writeError;
+      if (changedRecords.length) {
+        const { error: writeError } = await client.from(TABLE).upsert(changedRecords, { onConflict: 'user_id,data_type,item_id' });
+        if (writeError) throw writeError;
+      }
+      const localWrites = [];
+      for (const [name, value] of Object.entries(merged)) {
+        const key = DATA_KEYS[name];
+        const next = name === 'timeFormat' ? value : JSON.stringify(value);
+        if (localStorage.getItem(key) !== next) localWrites.push({ name, key, next, value });
+      }
       suppress = true;
       try {
-        for (const [name, value] of Object.entries(merged)) {
-          originalSetItem.call(localStorage, DATA_KEYS[name], name === 'timeFormat' ? value : JSON.stringify(value));
-          if (name !== 'timeFormat') {
-            writeTombstones(name, mergedTombstones[name] || []);
-            previousLocal.set(DATA_KEYS[name], value);
-          }
+        for (const entry of localWrites) {
+          originalSetItem.call(localStorage, entry.key, entry.next);
+          if (entry.name !== 'timeFormat') previousLocal.set(entry.key, entry.value);
+        }
+        for (const [name, ids] of Object.entries(mergedTombstones)) {
+          const tombstoneKey = TOMBSTONE_PREFIX + name;
+          const tombstoneValue = JSON.stringify(ids);
+          if (localStorage.getItem(tombstoneKey) !== tombstoneValue) originalSetItem.call(localStorage, tombstoneKey, tombstoneValue);
         }
         originalSetItem.call(localStorage, LAST_SYNC_KEY, new Date().toISOString());
       } finally { suppress = false; }
       showLastSync();
-  const rememberControl = () => {
-    const control = $('rn-remember');
-    if (!control) return;
-    control.checked = localStorage.getItem(REMEMBER_KEY) !== 'false';
-    control.addEventListener('change', () => {
-      localStorage.setItem(REMEMBER_KEY, control.checked ? 'true' : 'false');
-      message(control.checked
-        ? 'Stay signed in is enabled for your next sign-in on this device.'
-        : 'Stay signed in is off. Your next sign-in will last only for this browser session.');
-      // The storage backend is selected when Supabase is initialized. Reload while
-      // signed out so the next authentication uses the selected storage safely.
-      setTimeout(() => location.reload(), 900);
-    });
-  };
-  rememberControl();
       const itemCount = Object.entries(merged).reduce((sum, [name, value]) => sum + (name === 'timeFormat' ? 0 : value.length), 0);
       const deletionCount = Object.values(mergedTombstones).reduce((sum, ids) => sum + ids.length, 0);
-      $('rn-cloud-counts').textContent = `Cloud collections checked: ${Object.keys(DATA_KEYS).length} · Saved entries merged: ${itemCount} · Deletions tracked: ${deletionCount}`;
-      state('Synced'); message('Cloud sync complete. Local data was preserved and merged. Saved deletions are now carried between browsers. Reload other open Nook tabs to show the latest data.');
+      $('rn-cloud-counts').textContent = `Cloud collections checked: ${Object.keys(DATA_KEYS).length} · Collections updated: ${changedRecords.length} · Saved entries merged: ${itemCount} · Deletions tracked: ${deletionCount}`;
+      state('Synced'); message('Cloud sync complete. Unchanged collections were left untouched to reduce unnecessary storage writes. Local data was preserved and merged. Reload other open Nook tabs to show the latest data.');
       host.dispatchEvent(new CustomEvent('ravens-nook-cloud-synced'));
     } catch (err) {
       console.error('Raven\'s Nook cloud sync failed:', err);
-      state('Sync needs attention'); message(`Sync could not complete: ${err.message || 'Unknown error'}. Your local data has not been intentionally cleared.`);
+      const detail = String(err && err.message || 'Unknown error');
+      const quota = /quota|storage.*exceed|exceed.*storage/i.test(detail);
+      state('Sync needs attention');
+      message(quota
+        ? `Storage quota error: ${detail}. No local collection was deliberately cleared. Some cloud changes may already have been saved; keep this browser open and do not clear site data.`
+        : `Sync could not complete: ${detail}. Your local data has not been intentionally cleared.`);
     } finally {
       syncing = false; setBusy(false);
       if (queued) { queued = false; scheduleSync(1200); }
