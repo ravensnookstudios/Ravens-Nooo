@@ -43,8 +43,13 @@
     console.error('Raven\'s Nook cloud: Supabase library did not load.');
     return;
   }
+  const REMEMBER_KEY = 'ravensNook.cloud.rememberDevice.v1';
+  // Remembered sessions use localStorage and survive browser/app restarts.
+  // Unchecked sessions use sessionStorage and end when the browser session ends.
+  const rememberOnDevice = localStorage.getItem(REMEMBER_KEY) !== 'false';
+  const authStorage = rememberOnDevice ? window.localStorage : window.sessionStorage;
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage }
   });
   window.ravensNookSupabase = client;
 
@@ -60,12 +65,16 @@
     #rn-cloud .rn-user{font-size:12px;color:#c8c4b8;overflow-wrap:anywhere}
     #rn-cloud .rn-meta{font-size:12px;color:#bdb9aa;margin:0}#rn-cloud .rn-counts{font-size:12px;color:#d6c9a8;margin:0;overflow-wrap:anywhere}
   `;
+  style.textContent += `
+    #rn-cloud .rn-remember{display:flex;align-items:center;gap:8px;color:#d8d0bd;font-size:12px;margin:2px 0}
+    #rn-cloud .rn-remember input{width:17px;min-height:17px;accent-color:#b99a65;margin:0}
+  `;
   document.head.appendChild(style);
   const host = document.createElement('section');
   host.id = 'rn-cloud';
   host.innerHTML = `<details><summary><span>☁ The Nook's Cloud Sync</span><span class="rn-state" id="rn-cloud-state">Not signed in</span></summary>
     <div class="rn-body"><p class="rn-note">Sign in to sync this browser with your private Raven's Nook cloud account. Your existing local data is kept.</p>
-    <div id="rn-auth"><input id="rn-email" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address"><input id="rn-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><div class="rn-actions"><button id="rn-signin" type="button">Sign in</button><button id="rn-signup" type="button">Create account</button><button id="rn-reset" type="button">Reset password</button></div></div>
+    <div id="rn-auth"><input id="rn-email" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address"><input id="rn-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><label class="rn-remember"><input id="rn-remember" type="checkbox" checked> <span>Stay signed in on this device</span></label><div class="rn-actions"><button id="rn-signin" type="button">Sign in</button><button id="rn-signup" type="button">Create account</button><button id="rn-reset" type="button">Reset password</button></div></div>
     <div id="rn-account" hidden><div class="rn-user" id="rn-user"></div><div class="rn-actions"><button id="rn-sync" type="button">Sync now</button><button id="rn-signout" type="button">Sign out</button></div></div>
     <p class="rn-msg" id="rn-cloud-message" role="status" aria-live="polite"></p>
     <p class="rn-meta" id="rn-cloud-last-sync">Last successful sync: Not recorded in this browser</p>
@@ -88,6 +97,21 @@
       : 'Last successful sync: Not recorded in this browser';
   }
   showLastSync();
+  const rememberControl = () => {
+    const control = $('rn-remember');
+    if (!control) return;
+    control.checked = localStorage.getItem(REMEMBER_KEY) !== 'false';
+    control.addEventListener('change', () => {
+      localStorage.setItem(REMEMBER_KEY, control.checked ? 'true' : 'false');
+      message(control.checked
+        ? 'Stay signed in is enabled for your next sign-in on this device.'
+        : 'Stay signed in is off. Your next sign-in will last only for this browser session.');
+      // The storage backend is selected when Supabase is initialized. Reload while
+      // signed out so the next authentication uses the selected storage safely.
+      setTimeout(() => location.reload(), 900);
+    });
+  };
+  rememberControl();
   const setBusy = busy => host.querySelectorAll('button').forEach(b => b.disabled = busy);
   let currentUser = null, syncing = false, queued = false, timer = null, suppress = false;
   const originalSetItem = Storage.prototype.setItem;
@@ -212,6 +236,21 @@
         originalSetItem.call(localStorage, LAST_SYNC_KEY, new Date().toISOString());
       } finally { suppress = false; }
       showLastSync();
+  const rememberControl = () => {
+    const control = $('rn-remember');
+    if (!control) return;
+    control.checked = localStorage.getItem(REMEMBER_KEY) !== 'false';
+    control.addEventListener('change', () => {
+      localStorage.setItem(REMEMBER_KEY, control.checked ? 'true' : 'false');
+      message(control.checked
+        ? 'Stay signed in is enabled for your next sign-in on this device.'
+        : 'Stay signed in is off. Your next sign-in will last only for this browser session.');
+      // The storage backend is selected when Supabase is initialized. Reload while
+      // signed out so the next authentication uses the selected storage safely.
+      setTimeout(() => location.reload(), 900);
+    });
+  };
+  rememberControl();
       const itemCount = Object.entries(merged).reduce((sum, [name, value]) => sum + (name === 'timeFormat' ? 0 : value.length), 0);
       const deletionCount = Object.values(mergedTombstones).reduce((sum, ids) => sum + ids.length, 0);
       $('rn-cloud-counts').textContent = `Cloud collections checked: ${Object.keys(DATA_KEYS).length} · Saved entries merged: ${itemCount} · Deletions tracked: ${deletionCount}`;
