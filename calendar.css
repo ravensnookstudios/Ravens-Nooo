@@ -220,3 +220,31 @@
 .habit-day-choices label { display:flex; align-items:center; gap:4px; color:#d8d0c0; font-size:.7rem; }
 .habit-day-choices input { accent-color:#b99a65; }
 @media(max-width:420px){.habit-stats{gap:6px}.habit-stat{padding:9px}}
+
+/* Stage nine: Personal Dashboard */
+.dashboard-panel { margin: 18px 0; padding: 22px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+.dashboard-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.dashboard-heading h2 { margin-top:5px; font-size:clamp(1.9rem,5vw,2.5rem); }
+.dashboard-date { color:#cbb991; font-size:.72rem; text-align:right; }
+.dashboard-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:17px; }
+.dashboard-stat { min-width:0; padding:13px; border:1px solid rgba(185,154,101,.2); border-radius:3px; background:rgba(12,20,15,.2); }
+.dashboard-stat span,.dashboard-stat small { display:block; color:#aeb3a6; font-size:.65rem; line-height:1.45; }
+.dashboard-stat strong { display:block; margin:5px 0 3px; color:#eee5d2; font:600 1.75rem/1.1 "Cormorant Garamond",Georgia,serif; }
+.dashboard-columns { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+.dashboard-list-block { min-width:0; }
+.dashboard-list-block h3 { margin:0 0 8px; color:#d6c39e; font:600 1.25rem "Cormorant Garamond",Georgia,serif; }
+.dashboard-list { display:grid; gap:7px; }
+.dashboard-entry { padding:9px 10px; border-left:2px solid rgba(185,154,101,.55); background:rgba(12,20,15,.2); color:#e9e1d1; font-size:.7rem; line-height:1.45; overflow-wrap:anywhere; }
+.dashboard-entry small { display:block; margin-top:3px; color:#aeb3a6; font-size:.62rem; }
+.dashboard-empty { margin:0; color:#a6aa9e; font:italic 1rem "Cormorant Garamond",Georgia,serif; }
+.dashboard-shortcuts { display:flex; flex-wrap:wrap; gap:7px; margin-top:16px; padding-top:13px; border-top:1px solid rgba(185,154,101,.16); }
+.dashboard-shortcuts a { padding:7px 10px; border:1px solid rgba(185,154,101,.22); border-radius:3px; color:#d6c39e; text-decoration:none; font-size:.65rem; }
+.dashboard-shortcuts a:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+@media (max-width:650px) {
+  .dashboard-panel { padding:14px; }
+  .dashboard-heading { align-items:flex-start; flex-direction:column; }
+  .dashboard-date { text-align:left; }
+  .dashboard-stats { grid-template-columns:1fr 1fr; }
+  .dashboard-stat:last-child { grid-column:1 / -1; }
+  .dashboard-columns { grid-template-columns:1fr; }
+}

@@ -181,7 +181,7 @@
           else if (task.repeat === "custom") nextDate.setDate(nextDate.getDate() + Math.max(1, Number(task.interval) || 1));
           else {
             task.completed = true;
-            saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
+            saveTasks(); renderTasks(); renderCalendar(); renderAgenda(); renderDashboard();
             return;
           }
           tasks.push({
@@ -195,12 +195,12 @@
           // A repeating task without a due date cannot calculate a next date.
           // Keep the completion, but do not invent a schedule.
           task.completed = true;
-          saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
+          saveTasks(); renderTasks(); renderCalendar(); renderAgenda(); renderDashboard();
           return;
         }
       }
       task.completed = input.checked;
-      saveTasks(); renderTasks(); renderCalendar(); renderAgenda();
+      saveTasks(); renderTasks(); renderCalendar(); renderAgenda(); renderDashboard();
     }));
     list.querySelectorAll("[data-edit-task]").forEach(button => button.addEventListener("click", () => {
       const task = tasks.find(item => item.id === button.dataset.editTask); if (task) openTaskDialog(task);
@@ -380,6 +380,7 @@
       if (!input.checked) habit.checkins = habit.checkins.filter(key => key !== todayKey);
       saveHabits();
       renderHabits();
+      renderDashboard();
     }));
     list.querySelectorAll("[data-edit-habit]").forEach(button => button.addEventListener("click", () => {
       const habit = habits.find(item => item.id === button.dataset.editHabit);
@@ -402,7 +403,43 @@
     document.getElementById("habit-dialog").showModal();
     document.getElementById("habit-name").focus();
   }
-  function render() { renderCalendar(); renderAgenda(); renderTasks(); renderImportantDates(); renderHabits(); }
+  function renderDashboard() {
+    const todayKey = dateKey(today);
+    const dateNode = document.getElementById("dashboard-date");
+    dateNode.textContent = today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    const openTasks = tasks.filter(task => !task.completed);
+    const overdue = openTasks.filter(task => task.dueDate && task.dueDate < todayKey);
+    const todayTasks = openTasks.filter(task => task.dueDate === todayKey);
+    const todayEvents = sortedEvents(events.filter(event => event.date === todayKey));
+    const doneHabits = habits.filter(habit => Array.isArray(habit.checkins) && habit.checkins.includes(todayKey)).length;
+    const nextSeven = new Date(today); nextSeven.setDate(nextSeven.getDate() + 7);
+    const upcomingEvents = events.filter(event => event.date >= todayKey && event.date <= dateKey(nextSeven))
+      .sort((a,b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""));
+    const upcomingDates = importantDates.map(item => ({ ...item, nextDate: nextImportantDate(item) }))
+      .filter(item => daysUntil(item.nextDate) >= 0)
+      .sort((a,b) => a.nextDate - b.nextDate);
+    document.getElementById("dash-tasks").textContent = String(openTasks.length);
+    document.getElementById("dash-overdue").textContent = overdue.length ? `${overdue.length} overdue` : "Nothing overdue";
+    document.getElementById("dash-habits").textContent = `${doneHabits} / ${habits.length}`;
+    document.getElementById("dash-events").textContent = String(upcomingEvents.length);
+    const todayList = document.getElementById("dash-today-list");
+    const todayEntries = [
+      ...todayEvents.map(event => ({ title: event.title, detail: event.allDay ? "All day" : (event.time ? formatTime(event.time) : "Time not set") })),
+      ...todayTasks.map(task => ({ title: task.title, detail: `${task.priority} priority · Task` }))
+    ];
+    todayList.innerHTML = todayEntries.length
+      ? todayEntries.map(item => `<div class="dashboard-entry">${escapeHtml(item.title)}<small>${escapeHtml(item.detail)}</small></div>`).join("")
+      : '<p class="dashboard-empty">A little space for today’s plans.</p>';
+    const nextList = document.getElementById("dash-next-list");
+    const nextEntries = [
+      ...upcomingEvents.slice(0,3).map(event => ({ date: parseDate(event.date), title: event.title, detail: event.allDay ? "All day" : (event.time ? formatTime(event.time) : "Time not set") })),
+      ...upcomingDates.slice(0,3).map(item => ({ date: item.nextDate, title: item.name, detail: item.type }))
+    ].sort((a,b) => a.date - b.date).slice(0,4);
+    nextList.innerHTML = nextEntries.length
+      ? nextEntries.map(item => `<div class="dashboard-entry">${escapeHtml(item.title)}<small>${escapeHtml(item.date.toLocaleDateString(undefined,{month:"short",day:"numeric"}))} · ${escapeHtml(item.detail)}</small></div>`).join("")
+      : '<p class="dashboard-empty">Nothing waiting in the wings.</p>';
+  }
+  function render() { renderDashboard(); renderCalendar(); renderAgenda(); renderTasks(); renderImportantDates(); renderHabits(); }
   function openDialog(event = null) {
     form.reset(); document.getElementById("form-error").textContent = "";
     fields.id.value = event ? event.id : ""; fields.title.value = event ? event.title : "";
@@ -511,7 +548,7 @@
   document.getElementById("delete-habit").addEventListener("click", () => {
     const id = document.getElementById("habit-id").value;
     habits = habits.filter(habit => habit.id !== id);
-    saveHabits(); document.getElementById("habit-dialog").close(); renderHabits();
+    saveHabits(); document.getElementById("habit-dialog").close(); renderHabits(); renderDashboard();
   });
   document.getElementById("habit-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -538,7 +575,7 @@
     };
     const index = habits.findIndex(item => item.id === id);
     if (index >= 0) habits[index] = record; else habits.push(record);
-    saveHabits(); document.getElementById("habit-dialog").close(); renderHabits();
+    saveHabits(); document.getElementById("habit-dialog").close(); renderHabits(); renderDashboard();
   });
   document.getElementById("add-important-button").addEventListener("click", () => openImportantDialog());
   document.getElementById("close-important-dialog").addEventListener("click", () => document.getElementById("important-dialog").close());
@@ -546,7 +583,7 @@
   document.getElementById("delete-important").addEventListener("click", () => {
     const id = document.getElementById("important-id").value;
     importantDates = importantDates.filter(item => item.id !== id);
-    saveImportantDates(); document.getElementById("important-dialog").close(); renderImportantDates();
+    saveImportantDates(); document.getElementById("important-dialog").close(); renderImportantDates(); renderDashboard(); renderDashboard();
   });
   document.getElementById("important-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -567,7 +604,7 @@
     };
     const index = importantDates.findIndex(item => item.id === id);
     if (index >= 0) importantDates[index] = record; else importantDates.push(record);
-    saveImportantDates(); document.getElementById("important-dialog").close(); renderImportantDates();
+    saveImportantDates(); document.getElementById("important-dialog").close(); renderImportantDates(); renderDashboard(); renderDashboard();
   });
   document.querySelectorAll(".important-filter").forEach(button => button.addEventListener("click", () => {
     importantFilter = button.dataset.importantFilter;

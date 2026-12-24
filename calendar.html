@@ -26,7 +26,30 @@
         <p class="intro">A little room for everything life has in store.</p>
       </section>
 
-      <section class="calendar-panel" aria-label="Calendar">
+      <section class="dashboard-panel" aria-labelledby="dashboard-title">
+        <div class="dashboard-heading">
+          <div><p class="eyebrow small">A MOMENT TO GATHER</p><h2 id="dashboard-title">Your day, at a glance</h2></div>
+          <span class="dashboard-date" id="dashboard-date"></span>
+        </div>
+        <div class="dashboard-stats" id="dashboard-stats">
+          <article class="dashboard-stat"><span>Tasks to do</span><strong id="dash-tasks">0</strong><small id="dash-overdue">Nothing overdue</small></article>
+          <article class="dashboard-stat"><span>Habits tended</span><strong id="dash-habits">0 / 0</strong><small>Today's check-ins</small></article>
+          <article class="dashboard-stat"><span>Coming up</span><strong id="dash-events">0</strong><small>Events in the next 7 days</small></article>
+        </div>
+        <div class="dashboard-columns">
+          <div class="dashboard-list-block">
+            <h3>Today's notes</h3><div id="dash-today-list" class="dashboard-list"><p class="dashboard-empty">A little space for today's plans.</p></div>
+          </div>
+          <div class="dashboard-list-block">
+            <h3>Next on the horizon</h3><div id="dash-next-list" class="dashboard-list"><p class="dashboard-empty">Nothing waiting in the wings.</p></div>
+          </div>
+        </div>
+        <nav class="dashboard-shortcuts" aria-label="Jump to a section">
+          <a href="#tasks-title">Tasks</a><a href="#habit-title">Habit Garden</a><a href="#important-title">Important Dates</a><a href="#month-label">Calendar</a>
+        </nav>
+      </section>
+
+      <section class="calendar-panel" aria-label="Calendar" id="calendar-section">
         <div class="calendar-toolbar">
           <div class="month-controls">
             <button class="icon-button" id="previous-month" type="button" aria-label="Previous month">‹</button>
@@ -52,7 +75,7 @@
         <p class="calendar-hint">Choose a day to add an event, or select an event to edit it.</p>
       </section>
 
-      <section class="agenda-panel">
+      <section class="agenda-panel" id="agenda-section">
         <div class="agenda-heading">
           <div><p class="eyebrow small">ON THE PAGE</p><h2 id="agenda-date">Upcoming events</h2></div>
           <span class="event-count" id="event-count">0 events</span>
@@ -60,7 +83,7 @@
         <div id="agenda-list" class="agenda-list"><p class="empty-state">Nothing planned yet. A fresh page. ✧</p></div>
       </section>
 
-      <section class="tasks-panel" aria-labelledby="tasks-title">
+      <section class="tasks-panel" id="tasks-section" aria-labelledby="tasks-title">
         <div class="tasks-topline">
           <div><p class="eyebrow small">ONE THING AT A TIME</p><h2 id="tasks-title">Tasks & To-Do Lists</h2></div>
           <button class="gold-button" id="add-task-button" type="button">＋ Add task</button>
@@ -83,7 +106,7 @@
         <div id="task-list" class="task-list"><p class="empty-state">Your task list is waiting for its first little note. ✧</p></div>
       </section>
 
-      <section class="habit-panel" aria-labelledby="habit-title">
+      <section class="habit-panel" id="habit-section" aria-labelledby="habit-title">
         <div class="habit-topline">
           <div><p class="eyebrow small">GROW AT YOUR OWN PACE</p><h2 id="habit-title">Habit Garden</h2></div>
           <button class="gold-button" id="add-habit-button" type="button">＋ Add habit</button>
@@ -97,7 +120,7 @@
         <div class="habit-list" id="habit-list"><p class="empty-state">Plant a habit to begin your garden. ✧</p></div>
       </section>
 
-      <section class="important-panel" aria-labelledby="important-title">
+      <section class="important-panel" id="important-section" aria-labelledby="important-title">
         <div class="important-topline">
           <div><p class="eyebrow small">MARK THE MOMENTS</p><h2 id="important-title">Important Dates</h2></div>
           <button class="gold-button" id="add-important-button" type="button">＋ Add date</button>
