@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#17231d"><title>Book Library | The Raven's Nook</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="books.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="cloud.js" defer></script>
   <script src="books.js" defer></script><script src="theme-loader.js" defer></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Cinzel:wght@400;500;600&family=Lora:wght@400;500;600&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="layout-manager.css"><script src="layout-manager.js" defer></script></head>
 <body><div class="page-shell books-shell"><header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>THE RAVEN'S NOOK</span></a><a class="home-link" href="index.html">← Home</a></header><main>
-<section class="books-intro"><p class="eyebrow small">READ & DISCOVER</p><h1 class="books-title">Your Book <em>Library</em></h1><p class="intro">A home for the stories you love, the series you follow, and the books waiting to find you.</p></section>
+<section class="books-intro"><p class="eyebrow small">READ & DISCOVER</p><a class="rn-open-link" href="reading-nook.html">✦ Open the Reading Nook</a><h1 class="books-title">Your Book <em>Library</em></h1><p class="intro">A home for the stories you love, the series you follow, and the books waiting to find you.</p></section>
 <section class="book-stats" aria-label="Reading overview"><article><span>On your shelves</span><strong id="stat-total">0</strong></article><article><span>Currently reading</span><strong id="stat-reading">0</strong></article><article><span>Finished</span><strong id="stat-finished">0</strong></article><article><span>To read</span><strong id="stat-tbr">0</strong></article></section>
 <section class="book-panel reading-progress-panel" aria-labelledby="reading-progress-title">
   <p class="eyebrow small">YOUR READING JOURNEY</p><h2 id="reading-progress-title">Reading progress</h2>
@@ -30,42 +30,7 @@
 <label>Romance<select name="romance"><option value="">Not specified</option><option>Yes</option><option>No</option></select></label><label>Genre / subgenre<input name="genre" maxlength="140" placeholder="Romantasy, gothic fantasy…"></label><label>Creature / theme<select name="theme"><option value="">Not specified</option><option>Fae</option><option>Vampire</option><option>Shifter</option><option>Werewolf</option><option>Monster</option><option>Dragon</option><option>Villain</option><option>Other</option></select></label>
 <label>Spice (1–5)<select name="spice"><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Slow burn<select name="slowBurn"><option value="">Not specified</option><option>Yes</option><option>No</option></select></label><label>Political intrigue<select name="political"><option value="">Not specified</option><option>Yes</option><option>No</option></select></label><label class="wide">Worldbuilding<select name="worldbuilding"><option value="">Not rated</option><option>Yes, loved it</option><option>Yes, but not well written</option><option>No, hated it</option><option>No, but I liked it</option></select></label>
 <label class="wide">Notes<textarea name="notes" rows="3" placeholder="Reading thoughts, reminders, or anything worth remembering…"></textarea></label></div><div class="form-actions"><button class="subtle-button" id="cancel-book" type="button">Cancel</button><button class="gold-button" type="submit">Save book</button></div></form></section>
-<section class="book-panel"><div class="library-tabs" role="group" aria-label="Library views"><button class="library-tab active" type="button" data-library-tab="books">Book Library</button><button class="library-tab" type="button" data-library-tab="reading">Reading Nook</button><button class="library-tab" type="button" data-library-tab="series">Series</button></div>
+<section class="book-panel"><div class="library-tabs" role="group" aria-label="Library views"><button class="library-tab active" type="button" data-library-tab="books">All books</button><button class="library-tab" type="button" data-library-tab="series">Series</button></div>
 <div id="books-view"><div class="book-filters"><label class="search-field">Find a book<input id="book-search" type="search" placeholder="Title, author, series, genre…"></label><label>Status<select id="filter-status"><option>All</option><option>To Read</option><option>Currently Reading</option><option>Finished</option></select></label><label>Shelf<select id="filter-shelf"><option>All</option><option>Main Library</option><option>Worth Trying</option><option>Personal TBR</option></select></label><label>Owned<select id="filter-owned"><option>All</option><option>Yes</option><option>No</option></select></label><label>Sort by<select id="sort-books"><option value="match">Kat Match: highest first</option><option value="title">Title: A–Z</option><option value="author">Author: A–Z</option><option value="rating">Your rating: highest first</option><option value="status">Reading status</option></select></label></div><p class="result-count" id="result-count">0 books</p><div id="book-list" class="book-list"><p class="empty-state">Your shelves are waiting for their first story. ✧</p></div></div>
-
-<div id="reading-view" class="hidden">
-  <section class="rn-reading-welcome">
-    <p class="eyebrow small">YOUR READING LIFE</p>
-    <h2>The Reading <em>Nook</em></h2>
-    <p>Keep track of the stories you're living in, one page at a time.</p>
-  </section>
-  <div class="rn-reading-stats" aria-label="Reading statistics">
-    <article><span>Currently reading</span><strong id="rn-stat-reading">0</strong></article>
-    <article><span>Finished</span><strong id="rn-stat-finished">0</strong></article>
-    <article><span>Pages read</span><strong id="rn-stat-pages">0</strong></article>
-    <article><span>Annual goal</span><strong id="rn-stat-goal">0 / 52</strong></article>
-  </div>
-  <section class="rn-subpanel">
-    <div class="rn-subheading"><div><p class="eyebrow small">YOUR SHELVES</p><h3>Reading shelves</h3></div><label class="rn-inline-filter">View<select id="rn-shelf-filter"><option value="all">All tracked books</option><option value="Currently Reading">Currently Reading</option><option value="Up Next">Up Next</option><option value="Paused">Paused</option><option value="Finished">Finished</option><option value="DNF">DNF</option></select></label></div>
-    <div id="rn-reading-list" class="rn-reading-list"><p class="empty-state">Your reading shelves are waiting for a story.</p></div>
-  </section>
-  <section class="rn-subpanel">
-    <div class="rn-subheading"><div><p class="eyebrow small">A LITTLE AMBITION</p><h3>Reading challenges</h3></div><button class="gold-button" id="rn-add-challenge" type="button">＋ New challenge</button></div>
-    <div id="rn-challenges" class="rn-challenges"></div>
-    <form id="rn-challenge-form" class="rn-form hidden">
-      <input type="hidden" name="id">
-      <div class="rn-form-grid">
-        <label>Challenge name<input name="name" required maxlength="100" placeholder="My 2027 reading challenge"></label>
-        <label>Challenge type<select name="type"><option>Annual</option><option>Monthly</option><option>Genre exploration</option><option>Series completion</option><option>Reading bingo</option><option>Seasonal</option><option>Custom</option></select></label>
-        <label>Start date<input name="startDate" type="date"></label>
-        <label>End date<input name="endDate" type="date"></label>
-        <label>Goal type<select name="goalType"><option value="books">Books completed</option><option value="pages">Pages read</option></select></label>
-        <label>Target<input name="target" type="number" min="1" step="1" value="52" required></label>
-        <label class="rn-wide">Description / requirements<textarea name="description" rows="2" placeholder="Genres, series, prompts, or other challenge rules…"></textarea></label>
-      </div>
-      <div class="form-actions"><button class="subtle-button" id="rn-cancel-challenge" type="button">Cancel</button><button class="gold-button" type="submit">Save challenge</button></div>
-    </form>
-  </section>
-</div>
 <div id="series-view" class="hidden"><p class="series-intro">Your series, gathered together and arranged in reading order.</p><div id="series-list" class="series-list"></div></div></section>
 </main><footer><span>✦</span><p>Every story finds a place here.</p><span>✦</span></footer></div><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Raven's Nook offline support could not start.",err)));}</script><script src="nook-hub.js" defer></script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17231d">
+<title>The Reading Nook | The Raven's Nook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="reading-nook.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="cloud.js" defer></script><script src="reading-nook.js" defer></script><script src="theme-loader.js" defer></script>
+<link rel="stylesheet" href="layout-manager.css"><script src="layout-manager.js" defer></script>
+</head><body><div class="page-shell rn-shell">
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>The Raven's Nook</span></a><nav><a href="books.html">Book Library</a><a href="index.html">Home</a></nav></header>
+<main>
+<section class="rn-hero"><p class="eyebrow">YOUR READING LIFE</p><h1>The Reading <em>Nook</em></h1><p>A little progress, one chapter at a time.</p><a class="rn-back" href="books.html">← Return to Book Library</a></section>
+<section class="rn-stats" aria-label="Reading overview">
+<article><span>Currently reading</span><strong id="rn-current-count">0</strong></article>
+<article><span>Finished</span><strong id="rn-finished-count">0</strong></article>
+<article><span>Pages read</span><strong id="rn-pages-count">0</strong></article>
+<article><span>2027 challenge</span><strong id="rn-goal-count">0 / 52</strong></article>
+</section>
+<section class="rn-panel"><div class="rn-panel-head"><div><p class="eyebrow">YOUR BOOKS</p><h2>Reading shelves</h2></div><label class="rn-filter">Shelf <select id="rn-filter"><option value="all">All tracked books</option><option>Currently Reading</option><option>Up Next</option><option>Paused</option><option>Finished</option><option>DNF</option></select></label></div>
+<p class="rn-help">Start tracking a book from your Book Library. Your book details stay in one place; reading progress and journal entries live here.</p><div id="rn-books" class="rn-book-list"><p class="rn-empty">Your reading shelves are waiting for their first story.</p></div></section>
+<section class="rn-panel"><div class="rn-panel-head"><div><p class="eyebrow">A LITTLE AMBITION</p><h2>Reading challenges</h2></div><button class="rn-primary" id="rn-new-challenge" type="button">＋ New challenge</button></div><div id="rn-challenges"></div>
+<form id="rn-challenge-form" class="rn-form" hidden><input type="hidden" name="id"><div class="rn-grid">
+<label>Challenge name<input name="name" required maxlength="100"></label><label>Type<select name="type"><option>Annual</option><option>Monthly</option><option>Genre exploration</option><option>Series completion</option><option>Reading bingo</option><option>Seasonal</option><option>Custom</option></select></label>
+<label>Start date<input type="date" name="startDate"></label><label>End date<input type="date" name="endDate"></label>
+<label>Goal type<select name="goalType"><option value="books">Books completed</option><option value="pages">Pages read</option></select></label><label>Target<input type="number" min="1" step="1" name="target" value="52" required></label>
+<label class="full">Description / requirements<textarea name="description" rows="3"></textarea></label></div><div class="rn-form-actions"><button type="button" class="rn-secondary" id="rn-cancel-challenge">Cancel</button><button class="rn-primary" type="submit">Save challenge</button></div></form></section>
+</main><footer><span>✦</span><p>Every story finds a place here.</p><span>✦</span></footer></div>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Offline support could not start.",err)));}</script><script src="nook-hub.js" defer></script></body></html>
