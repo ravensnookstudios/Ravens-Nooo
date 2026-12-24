@@ -75,3 +75,28 @@
   .form-row { grid-template-columns: 1fr; gap: 0; }
   .agenda-item { padding: 9px; }
 }
+
+/* Stage two refinements: compact mobile layout and time preference */
+.time-format-control { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #cbb991; font-size: .68rem; white-space: nowrap; }
+.time-format-control select { padding: 9px 8px; border: 1px solid var(--line); border-radius: 3px; background: #111b15; color: var(--parchment); font: .7rem "DM Sans", sans-serif; }
+.agenda-heading { flex-wrap: wrap; align-items: end; }
+.agenda-heading > div { min-width: 0; flex: 1 1 250px; }
+.agenda-heading h2 { overflow-wrap: anywhere; }
+.event-count { flex: 0 0 auto; padding-bottom: 3px; }
+.agenda-item { min-width: 0; }
+.agenda-details { overflow-wrap: anywhere; }
+.day-cell { min-width: 0; }
+.event-chip { max-width: 100%; }
+@media (max-width: 650px) {
+  .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .time-format-control { order: 3; width: 100%; justify-content: flex-start; }
+  .time-format-control select { flex: 0 0 auto; }
+  .agenda-heading { align-items: flex-start; }
+  .agenda-heading > div { flex-basis: 100%; }
+  .agenda-heading h2 { font-size: clamp(1.65rem, 7vw, 2rem); line-height: 1.08; }
+  .event-count { margin-top: -2px; }
+  .agenda-item { flex-wrap: wrap; }
+  .agenda-edit { margin-left: auto; }
+  .day-cell { min-height: 72px; }
+  .event-chip { font-size: .52rem; }
+}
