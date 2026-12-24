@@ -120,6 +120,8 @@
   rememberControl();
   const setBusy = busy => host.querySelectorAll('button').forEach(b => b.disabled = busy);
   let currentUser = null, syncing = false, queued = false, timer = null, suppress = false;
+  // Expose the precise sync phase in the UI when a browser storage write fails.
+  let syncStage = 'Preparing sync';
   const originalSetItem = Storage.prototype.setItem;
   const TOMBSTONE_PREFIX = 'ravensNook.cloud.deleted.v1.';
   const previousLocal = new Map();
@@ -220,6 +222,7 @@
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
     syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and syncing only collections that have changed…');
+    syncStage = 'Reading cloud records';
     try {
       const { data: rows, error: readError } = await client.from(TABLE).select('data_type,item_id,payload,updated_at').eq('user_id', currentUser.id);
       if (readError) throw readError;
@@ -244,10 +247,12 @@
           changedRecords.push({ user_id: currentUser.id, data_type: name, item_id: 'collection', payload: nextPayload });
         }
       }
+      syncStage = 'Saving changed collections to the cloud';
       if (changedRecords.length) {
         const { error: writeError } = await client.from(TABLE).upsert(changedRecords, { onConflict: 'user_id,data_type,item_id' });
         if (writeError) throw writeError;
       }
+      syncStage = 'Preparing local browser updates';
       const localWrites = [];
       for (const [name, value] of Object.entries(merged)) {
         const key = DATA_KEYS[name];
@@ -257,14 +262,22 @@
       suppress = true;
       try {
         for (const entry of localWrites) {
+          syncStage = `Writing local collection: ${entry.name} (${entry.next.length} characters)`;
           originalSetItem.call(localStorage, entry.key, entry.next);
           if (entry.name !== 'timeFormat') previousLocal.set(entry.key, entry.value);
         }
         for (const [name, ids] of Object.entries(mergedTombstones)) {
+          // Empty tombstone lists need no local key. Avoid creating dozens of
+          // unnecessary keys on browsers with unusually restrictive storage.
+          if (!ids.length) continue;
           const tombstoneKey = TOMBSTONE_PREFIX + name;
           const tombstoneValue = JSON.stringify(ids);
-          if (localStorage.getItem(tombstoneKey) !== tombstoneValue) originalSetItem.call(localStorage, tombstoneKey, tombstoneValue);
+          if (localStorage.getItem(tombstoneKey) !== tombstoneValue) {
+            syncStage = `Writing deletion markers: ${name} (${ids.length} IDs)`;
+            originalSetItem.call(localStorage, tombstoneKey, tombstoneValue);
+          }
         }
+        syncStage = 'Writing the successful-sync timestamp';
         originalSetItem.call(localStorage, LAST_SYNC_KEY, new Date().toISOString());
       } finally { suppress = false; }
       showLastSync();
@@ -276,11 +289,12 @@
     } catch (err) {
       console.error('Raven\'s Nook cloud sync failed:', err);
       const detail = String(err && err.message || 'Unknown error');
-      const quota = /quota|storage.*exceed|exceed.*storage/i.test(detail);
+      const errorType = String(err && err.name || 'UnknownError');
+      const quota = /quota|storage.*exceed|exceed.*storage/i.test(detail) || /quota/i.test(errorType);
       state('Sync needs attention');
       message(quota
-        ? `Storage quota error: ${detail}. No local collection was deliberately cleared. Some cloud changes may already have been saved; keep this browser open and do not clear site data.`
-        : `Sync could not complete: ${detail}. Your local data has not been intentionally cleared.`);
+        ? `Storage quota error during: ${syncStage}. (${errorType}: ${detail}) No local collection was deliberately cleared. Some cloud changes may already have been saved; keep this browser open and do not clear site data.`
+        : `Sync failed during: ${syncStage}. (${errorType}: ${detail}) Your local data has not been intentionally cleared.`);
     } finally {
       syncing = false; setBusy(false);
       if (queued) { queued = false; scheduleSync(1200); }
