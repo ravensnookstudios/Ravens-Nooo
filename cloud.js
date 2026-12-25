@@ -219,6 +219,25 @@
     return result;
   }
 
+  // Recent activity is intentionally URL-based: nook-hub entries do not carry IDs.
+  // The generic merge assigns synthetic cloud/local IDs to ID-less rows, which
+  // otherwise allows repeated visits to multiply on every sync. Keep the newest
+  // visit for each URL and cap the collection to the eight links shown in Quick Access.
+  function dedupeRecent(items) {
+    const byUrl = new Map();
+    for (const item of (Array.isArray(items) ? items : [])) {
+      if (!item || typeof item !== 'object' || !item.url) continue;
+      const url = String(item.url);
+      const prior = byUrl.get(url);
+      const time = Date.parse(item.at || item.visitedAt || '') || 0;
+      const priorTime = prior ? (Date.parse(prior.at || prior.visitedAt || '') || 0) : -1;
+      if (!prior || time >= priorTime) byUrl.set(url, item);
+    }
+    return [...byUrl.values()]
+      .sort((a, b) => (Date.parse(b.at || b.visitedAt || '') || 0) - (Date.parse(a.at || a.visitedAt || '') || 0))
+      .slice(0, 8);
+  }
+
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
     syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and syncing only collections that have changed…');
@@ -238,7 +257,8 @@
         } else {
           const deleted = [...new Set([...readTombstones(name), ...(remotePayload && Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds.map(String) : [])])];
           mergedTombstones[name] = deleted;
-          merged[name] = name === 'favorites' ? dedupeFavorites(mergeItemsWithVersions(local, remote, deleted)) : mergeItemsWithVersions(local, remote, deleted);
+          const combined = mergeItemsWithVersions(local, remote, deleted);
+          merged[name] = name === 'favorites' ? dedupeFavorites(combined) : name === 'recent' ? dedupeRecent(combined) : combined;
         }
         const nextPayload = name === 'timeFormat'
           ? { value: merged[name] }
