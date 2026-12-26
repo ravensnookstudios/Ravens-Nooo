@@ -219,6 +219,34 @@
     return result;
   }
 
+  // Recently opened spaces are navigation metadata, not user-authored records.
+  // Keep only the small fields used by the home screen and quick-access menu.
+  // This prevents malformed/oversized cloud payloads from exhausting Safari storage.
+  function normalizeRecent(items) {
+    const byUrl = new Map();
+    for (const item of (Array.isArray(items) ? items : [])) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const url = typeof item.url === 'string' ? item.url.trim().slice(0, 500) : '';
+      if (!url || /^(?:javascript|data|vbscript):/i.test(url)) continue;
+      const clean = {
+        url,
+        label: typeof item.label === 'string' ? item.label.slice(0, 120) : 'Recently opened space',
+        icon: typeof item.icon === 'string' ? item.icon.slice(0, 20) : '✦',
+        at: typeof item.at === 'string' ? item.at.slice(0, 50) : ''
+      };
+      const prior = byUrl.get(url);
+      const cleanTime = Date.parse(clean.at);
+      const priorTime = prior ? Date.parse(prior.at) : NaN;
+      if (!prior || (Number.isFinite(cleanTime) && (!Number.isFinite(priorTime) || cleanTime > priorTime))) {
+        byUrl.set(url, clean);
+      }
+    }
+    return [...byUrl.values()]
+      .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
+      .slice(0, 8);
+  }
+
+
   async function syncAll() {
     if (!currentUser || syncing) { queued = true; return; }
     syncing = true; setBusy(true); state('Syncing…'); message('Checking cloud data and syncing only collections that have changed…');
@@ -229,16 +257,22 @@
       const cloudMap = new Map((rows || []).filter(row => row.item_id === 'collection').map(row => [row.data_type, row.payload]));
       const merged = {}, mergedTombstones = {}, changedRecords = [];
       for (const name of Object.keys(DATA_KEYS)) {
-        const local = readLocal(name), remotePayload = cloudMap.get(name);
-        const remote = name === 'timeFormat'
+        const rawLocal = readLocal(name), remotePayload = cloudMap.get(name);
+        const local = name === 'recent' ? normalizeRecent(rawLocal) : rawLocal;
+        const rawRemote = name === 'timeFormat'
           ? (remotePayload && remotePayload.value === '24' ? '24' : '12')
           : (remotePayload && Array.isArray(remotePayload.items) ? remotePayload.items : []);
+        const remote = name === 'recent' ? normalizeRecent(rawRemote) : rawRemote;
         if (name === 'timeFormat') {
           merged[name] = local === '24' ? '24' : remote;
         } else {
           const deleted = [...new Set([...readTombstones(name), ...(remotePayload && Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds.map(String) : [])])];
           mergedTombstones[name] = deleted;
-          merged[name] = name === 'favorites' ? dedupeFavorites(mergeItemsWithVersions(local, remote, deleted)) : mergeItemsWithVersions(local, remote, deleted);
+          merged[name] = name === 'favorites'
+            ? dedupeFavorites(mergeItemsWithVersions(local, remote, deleted))
+            : name === 'recent'
+              ? normalizeRecent([...remote, ...local])
+              : mergeItemsWithVersions(local, remote, deleted);
         }
         const nextPayload = name === 'timeFormat'
           ? { value: merged[name] }
