@@ -247,10 +247,36 @@
           changedRecords.push({ user_id: currentUser.id, data_type: name, item_id: 'collection', payload: nextPayload });
         }
       }
-      syncStage = 'Saving changed collections to the cloud';
+      syncStage = `Saving changed collections to the cloud (${changedRecords.length} changed)`;
       if (changedRecords.length) {
-        const { error: writeError } = await client.from(TABLE).upsert(changedRecords, { onConflict: 'user_id,data_type,item_id' });
-        if (writeError) throw writeError;
+        // Keep each Postgres statement small. A single large upsert containing
+        // every changed collection can exceed Supabase's statement time limit.
+        // If a batch still times out, split it further; upserts are idempotent.
+        const isTimeout = error => {
+          const detail = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
+          return error?.code === '57014' || error?.status === 504 ||
+            /statement timeout|canceling statement|query timeout|timed out|timeout/i.test(detail);
+        };
+        const saveBatch = async records => {
+          const names = records.map(record => record.data_type).join(', ');
+          syncStage = `Saving cloud collection${records.length === 1 ? '' : 's'}: ${names}`;
+          const { error: writeError } = await client.from(TABLE).upsert(records, { onConflict: 'user_id,data_type,item_id' });
+          if (!writeError) return;
+          if (isTimeout(writeError) && records.length > 1) {
+            const middle = Math.ceil(records.length / 2);
+            await saveBatch(records.slice(0, middle));
+            await saveBatch(records.slice(middle));
+            return;
+          }
+          const wrapped = new Error(`${names}: ${writeError.message || 'Cloud write failed'}`);
+          wrapped.name = writeError.name || 'CloudWriteError';
+          wrapped.code = writeError.code;
+          throw wrapped;
+        };
+        const batchSize = 3;
+        for (let i = 0; i < changedRecords.length; i += batchSize) {
+          await saveBatch(changedRecords.slice(i, i + batchSize));
+        }
       }
       syncStage = 'Preparing local browser updates';
       const localWrites = [];
@@ -292,9 +318,12 @@
       const errorType = String(err && err.name || 'UnknownError');
       const quota = /quota|storage.*exceed|exceed.*storage/i.test(detail) || /quota/i.test(errorType);
       state('Sync needs attention');
+      const timedOut = /statement timeout|canceling statement|query timeout|timed out|timeout/i.test(detail);
       message(quota
         ? `Storage quota error during: ${syncStage}. (${errorType}: ${detail}) No local collection was deliberately cleared. Some cloud changes may already have been saved; keep this browser open and do not clear site data.`
-        : `Sync failed during: ${syncStage}. (${errorType}: ${detail}) Your local data has not been intentionally cleared.`);
+        : timedOut
+          ? `Cloud database timed out during: ${syncStage}. Smaller writes were attempted where possible. Some cloud collections may already have saved; local data was not intentionally cleared. Keep this browser open and retain your JSON backup.`
+          : `Sync failed during: ${syncStage}. (${errorType}: ${detail}) Your local data has not been intentionally cleared.`);
     } finally {
       syncing = false; setBusy(false);
       if (queued) { queued = false; scheduleSync(1200); }
